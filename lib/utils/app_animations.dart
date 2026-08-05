@@ -1,3 +1,4 @@
 class AppAnimations {
-  //static const String emptyBox = 'animations/Empty box.json';
+  static const String repoat = 'animations/Report.json';
+  static const String voice = 'animations/voice.json';
 }
