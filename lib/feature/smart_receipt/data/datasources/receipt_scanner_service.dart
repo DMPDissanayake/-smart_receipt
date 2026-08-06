@@ -10,7 +10,7 @@ class ReceiptScannerService {
 
   ReceiptScannerService() {
     _model = GenerativeModel(
-      model: 'gemini-3.6-flash',
+      model: 'gemini-1.5-flash',
       apiKey: AppConstants.kGeminiApiKey,
       generationConfig: GenerationConfig(responseMimeType: 'application/json'),
     );
