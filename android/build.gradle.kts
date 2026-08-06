@@ -22,3 +22,15 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+subprojects {
+    val subproject = this
+    subproject.plugins.whenPluginAdded {
+        if (this is com.android.build.gradle.AppPlugin || this is com.android.build.gradle.LibraryPlugin) {
+            val android = subproject.extensions.getByType(com.android.build.gradle.BaseExtension::class.java)
+            if (android.namespace == null) {
+                android.namespace = subproject.group.toString().ifEmpty { "com.example.${subproject.name}" }
+            }
+        }
+    }
+}

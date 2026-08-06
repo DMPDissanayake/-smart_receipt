@@ -15,9 +15,7 @@ class SmartResept extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<SmartReseptBloc>(
-          create: (context) => sl<SmartReseptBloc>(),
-        ),
+        BlocProvider<ReceiptBloc>(create: (context) => sl<ReceiptBloc>()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(375, 812),

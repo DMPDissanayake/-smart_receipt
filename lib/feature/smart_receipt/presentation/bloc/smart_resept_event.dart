@@ -1,4 +1,29 @@
-part of 'smart_resept_bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
 
-@immutable
-sealed class SmartReseptEvent {}
+abstract class ReceiptEvent extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
+
+class LoadReceiptsEvent extends ReceiptEvent {}
+
+class AddReceiptEvent extends ReceiptEvent {
+  final ResepItem receipt;
+  AddReceiptEvent(this.receipt);
+}
+
+class GetReceiptByIdEvent extends ReceiptEvent {
+  final int id;
+  GetReceiptByIdEvent(this.id);
+}
+
+class UpdateReceiptEvent extends ReceiptEvent {
+  final ResepItem receipt;
+  UpdateReceiptEvent(this.receipt);
+}
+
+class DeleteReceiptEvent extends ReceiptEvent {
+  final int id;
+  DeleteReceiptEvent(this.id);
+}

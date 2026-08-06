@@ -6,6 +6,8 @@ import 'package:smart_receipt/core/di/injection_container.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/receipt_scanner_service.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/shared/widgets/receipt_app_bar.dart';
 import 'package:smart_receipt/utils/app_animations.dart';
@@ -25,7 +27,7 @@ class VoiceNoteView extends StatefulWidget {
 
 class _VoiceNoteViewState extends State<VoiceNoteView> {
   final ReceiptScannerService _scannerService = sl<ReceiptScannerService>();
-  late final SmartReseptBloc _bloc;
+  late final ReceiptBloc _bloc;
 
   SpeechToText _speechToText = SpeechToText();
   bool _speechEnabled = false;
@@ -35,7 +37,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
   @override
   void initState() {
     super.initState();
-    _bloc = context.read<SmartReseptBloc>();
+    _bloc = context.read<ReceiptBloc>();
     _initSpeech();
   }
 
@@ -102,7 +104,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
       builder: (context) => ReceiptResultBottomSheet(
         item: item,
         onConfirm: (updatedItem) {
-          // ToDo: Add to bloc
+          _bloc.add(AddReceiptEvent(updatedItem));
         },
       ),
     );
@@ -114,9 +116,21 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
       appBar: RcepitAppBar(isGoBackEnabled: true, title: 'Voice Note'),
       backgroundColor: AppColors.initColors().nonChangeWhite,
       body: SafeArea(
-        child: BlocListener<SmartReseptBloc, SmartReseptState>(
+        child: BlocListener<ReceiptBloc, ReceiptState>(
           listener: (_, state) {
-            // TODO: Handle bloc states if needed
+            if (state is ReceiptOperationState && state.isSuccess) {
+              // Pop the bottom sheet
+              Navigator.pop(context);
+              // Pop the VoiceNoteView to go back
+              Navigator.pop(context);
+            } else if (state is ReceiptError) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: AppColors.initColors().errorColor,
+                ),
+              );
+            }
           },
           child: Builder(
             builder: (context) {

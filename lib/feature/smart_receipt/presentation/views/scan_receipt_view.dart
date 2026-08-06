@@ -8,6 +8,8 @@ import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/receipt_scanner_service.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/shared/widgets/app_button.dart';
 import 'package:smart_receipt/shared/widgets/app_button_outline.dart';
@@ -26,8 +28,15 @@ class ScanReceiptView extends StatefulWidget {
 
 class _ScanReceiptViewState extends State<ScanReceiptView> {
   final ReceiptScannerService _scannerService = sl<ReceiptScannerService>();
+  late final ReceiptBloc _bloc;
 
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = BlocProvider.of<ReceiptBloc>(context);
+  }
 
   Future<void> _pickAndProcessImage(ImageSource source) async {
     final ImagePicker picker = ImagePicker();
@@ -73,7 +82,7 @@ class _ScanReceiptViewState extends State<ScanReceiptView> {
       builder: (context) => ReceiptResultBottomSheet(
         item: item,
         onConfirm: (updatedItem) {
-          //ToDo block
+          _bloc.add(AddReceiptEvent(updatedItem));
         },
       ),
     );
@@ -84,8 +93,24 @@ class _ScanReceiptViewState extends State<ScanReceiptView> {
     return Scaffold(
       appBar: RcepitAppBar(isGoBackEnabled: true, title: 'Scan Receipt'),
       backgroundColor: AppColors.initColors().nonChangeWhite,
-      body: BlocListener<SmartReseptBloc, SmartReseptState>(
-        listener: (_, state) {},
+      body: BlocListener<ReceiptBloc, ReceiptState>(
+        listener: (_, state) {
+          if (state is ReceiptOperationState) {
+            setState(() {
+              if (state.isSuccess) {
+                Navigator.pop(context);
+                Navigator.pop(context);
+              }
+            });
+          } else if (state is ReceiptError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.initColors().errorColor,
+              ),
+            );
+          }
+        },
         child: SafeArea(
           child: _isLoading
               ? Center(

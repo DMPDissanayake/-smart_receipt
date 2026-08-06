@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entity/category_model.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_details_bottom_sheet.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/expense_summary_card.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/resept_item_card.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/home_app_bar.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/queck_action_button.dart';
-import 'package:smart_receipt/utils/app_categories.dart';
 import 'package:smart_receipt/utils/app_dimensions.dart';
 import 'package:smart_receipt/utils/app_images.dart';
 import 'package:smart_receipt/utils/navigation_routes.dart';
@@ -21,45 +25,72 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  final List<ResepItem> resepItems = [
-    ResepItem(
-      title: 'Monthly Salary',
-      category: AppCategories.incomeCategories[0], // Salary / Wages
-      price: 150000,
-      dateTime: DateTime.now().subtract(const Duration(days: 2)),
-    ),
-    ResepItem(
-      title: 'Keels Supermarket',
-      category: AppCategories.expenseCategories[0], // Groceries
-      price: 7800,
-      dateTime: DateTime.now().subtract(const Duration(days: 3)),
-    ),
-    ResepItem(
-      title: 'Uber Ride',
-      category: AppCategories.expenseCategories[2], // Transportation
-      price: 1200,
-      dateTime: DateTime.now().subtract(const Duration(days: 4)),
-    ),
-    ResepItem(
-      title: 'Odel Shopping',
-      category: AppCategories.expenseCategories[4], // Shopping
-      price: 12500,
-      dateTime: DateTime.now().subtract(const Duration(days: 5)),
-    ),
-    ResepItem(
-      title: 'Freelance Project',
-      category: AppCategories.incomeCategories[1], // Business / Freelance
-      price: 25000,
-      dateTime: DateTime.now().subtract(const Duration(days: 6)),
-    ),
-  ];
+  late final ReceiptBloc _bloc;
+
+  List<ResepItem>? resepItems = [];
+
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = BlocProvider.of<ReceiptBloc>(context);
+    _bloc.add(LoadReceiptsEvent());
+  }
+
+  void _showDetailsBottomSheet(ResepItem item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ReceiptDetailsBottomSheet(item: item),
+    );
+  }
+
+  void _showAddManuallyBottomSheet() {
+    final defaultItem = ResepItem(
+      title: '',
+      price: 0.0,
+      category: Category(
+        description: '',
+        name: 'Other',
+        icon: Icons.receipt_long,
+        color: Colors.grey,
+      ),
+      dateTime: DateTime.now(),
+    );
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ReceiptResultBottomSheet(
+        item: defaultItem,
+        onConfirm: (newItem) {
+          _bloc.add(AddReceiptEvent(newItem));
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.initColors().nonChangeWhite,
       body: SafeArea(
-        child: BlocListener<SmartReseptBloc, SmartReseptState>(
-          listener: (_, state) {},
+        child: BlocListener<ReceiptBloc, ReceiptState>(
+          listener: (_, state) {
+            if (state is ReceiptLoading) {
+              setState(() {
+                isLoading = true;
+              });
+            } else if (state is ReceiptLoaded) {
+              setState(() {
+                resepItems = state.receipts;
+                isLoading = false;
+              });
+            }
+          },
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -94,9 +125,7 @@ class _HomeViewState extends State<HomeView> {
                         child: QueckActionButton(
                           icon: AppImages.svgManual,
                           title: 'Add Manually',
-                          onTap: () {
-                            //TODO Add Manually
-                          },
+                          onTap: _showAddManuallyBottomSheet,
                         ),
                       ),
                     ],
@@ -122,7 +151,7 @@ class _HomeViewState extends State<HomeView> {
                           icon: AppImages.cvgExpences,
                           title: 'Expenses',
                           onTap: () {
-                            //TODO Expenses
+                            Navigator.pushNamed(context, Routes.kItemsView);
                           },
                         ),
                       ),
@@ -136,7 +165,7 @@ class _HomeViewState extends State<HomeView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Recent Transactions (5)',
+                        'Recent Transactions (${resepItems!.length})',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: AppDimensions.kFontSize14,
@@ -147,7 +176,7 @@ class _HomeViewState extends State<HomeView> {
                       ),
                       InkWell(
                         onTap: () {
-                          //TODO See all
+                          Navigator.pushNamed(context, Routes.kItemsView);
                         },
                         child: Row(
                           children: [
@@ -176,20 +205,32 @@ class _HomeViewState extends State<HomeView> {
                   ),
                 ),
                 SizedBox(height: 16.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: resepItems.length > 5
-                        ? 5
-                        : resepItems.length, // Define your list size
-                    itemBuilder: (context, index) {
-                      final item = resepItems[index];
-                      return ResepItemCard(resepItem: item, onTap: () {});
-                    },
+                if (isLoading)
+                  Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.initColors().primaryColor,
+                    ),
                   ),
-                ),
+                resepItems!.isEmpty
+                    ? Center(child: Text('No recent transactions'))
+                    : Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: resepItems!.length > 5
+                              ? 5
+                              : resepItems!.length, // Define your list size
+                          itemBuilder: (context, index) {
+                            final item =
+                                resepItems![index]; // Ensure item is not null
+                            return ResepItemCard(
+                              resepItem: item,
+                              onTap: () => _showDetailsBottomSheet(item),
+                            );
+                          },
+                        ),
+                      ),
                 SizedBox(height: 16.h),
               ],
             ),

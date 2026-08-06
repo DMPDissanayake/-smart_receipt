@@ -28,7 +28,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
   late TextEditingController _titleController;
   late TextEditingController _priceController;
   late Category _selectedCategory;
-  bool _isEditing = false;
+  late bool _isEditing;
 
   @override
   void initState() {
@@ -38,6 +38,8 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
       text: widget.item.price.toStringAsFixed(2),
     );
     _selectedCategory = widget.item.category;
+    // If the title is empty, assume it's a new manual entry and start in editing mode.
+    _isEditing = widget.item.title.isEmpty;
   }
 
   @override
@@ -45,6 +47,16 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
     _titleController.dispose();
     _priceController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReceiptResultBottomSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.item != oldWidget.item) {
+      _titleController.text = widget.item.title;
+      _priceController.text = widget.item.price.toStringAsFixed(2);
+      _selectedCategory = widget.item.category;
+    }
   }
 
   @override
@@ -99,7 +111,9 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "ML OCR Detection",
+                _isEditing && widget.item.title.isEmpty
+                    ? "Add New Expense"
+                    : "ML OCR Detection",
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: AppDimensions.kFontSize16,
@@ -108,33 +122,37 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
                   color: AppColors.initColors().blackTextColor,
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: AppColors.initColors().greenColor.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 14.sp,
-                      color: AppColors.initColors().greenColor,
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      "CONFIRMED",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: AppDimensions.kFontSize12,
-                        height: AppDimensions.kLineHeight22(12),
-                        letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
+              if (widget.item.title.isNotEmpty)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.initColors().greenColor.withOpacity(0.4),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 14.sp,
                         color: AppColors.initColors().greenColor,
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 4.w),
+                      Text(
+                        "CONFIRMED",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: AppDimensions.kFontSize12,
+                          height: AppDimensions.kLineHeight22(12),
+                          letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
+                          color: AppColors.initColors().greenColor,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
           SizedBox(height: 20.h),
@@ -152,6 +170,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
                       hideTitle: true,
                       textAlign: TextAlign.end,
                       inputTextColor: AppColors.initColors().blackTextColor,
+                      // Ensure it's enabled for typing
                     ),
                   )
                 : Text(
@@ -180,6 +199,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
                       hideTitle: true,
                       isCurrency: true,
                       textAlign: TextAlign.end,
+                      // Ensure it's enabled for typing
                       inputTextColor: AppColors.initColors().blackTextColor,
                     ),
                   )
@@ -216,7 +236,10 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
 
           // Date Display
           _buildDetailTile(
-            iconColor: widget.item.category.color,
+            iconColor: widget
+                .item
+                .category
+                .color, // This is already correct, but good to confirm
             icon: Icons.calendar_today_rounded,
             label: "DATE",
             child: Text(
@@ -241,14 +264,20 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
                   hasBorder: true,
                   onTapButton: () {
                     if (_isEditing) {
-                      // Revert changes and exit editing mode
-                      setState(() {
-                        _isEditing = false;
-                        _titleController.text = widget.item.title;
-                        _priceController.text = widget.item.price
-                            .toStringAsFixed(2);
-                        _selectedCategory = widget.item.category;
-                      });
+                      if (widget.item.title.isEmpty) {
+                        Navigator.pop(
+                          context,
+                        ); // It's a new item, so cancel means closing.
+                      } else {
+                        // Revert changes and exit editing mode for an existing item.
+                        setState(() {
+                          _isEditing = false;
+                          _titleController.text = widget.item.title;
+                          _priceController.text = widget.item.price
+                              .toStringAsFixed(2);
+                          _selectedCategory = widget.item.category;
+                        });
+                      }
                     } else {
                       setState(() {
                         _isEditing = true;

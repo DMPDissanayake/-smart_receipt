@@ -6,6 +6,8 @@ class ResepItem {
   final Category category;
   final DateTime dateTime;
   final String? description;
+  final int? id;
+  final bool? isIncome;
 
   ResepItem({
     required this.title,
@@ -13,5 +15,7 @@ class ResepItem {
     required this.category,
     required this.dateTime,
     this.description,
+    this.id,
+    this.isIncome,
   });
 }

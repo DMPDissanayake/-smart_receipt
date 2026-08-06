@@ -1,6 +1,42 @@
-part of 'smart_resept_bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
 
-@immutable
-sealed class SmartReseptState {}
+abstract class ReceiptState extends Equatable {
+  @override
+  List<Object?> get props => [];
+}
 
-final class SmartReseptInitial extends SmartReseptState {}
+class ReceiptInitial extends ReceiptState {}
+
+class ReceiptLoading extends ReceiptState {}
+
+class ReceiptOperationState extends ReceiptState {
+  final bool isSuccess;
+  final String message;
+
+  ReceiptOperationState({required this.isSuccess, required this.message});
+
+  @override
+  List<Object?> get props => [isSuccess, message];
+}
+
+class ReceiptLoaded extends ReceiptState {
+  final List<ResepItem> receipts;
+  ReceiptLoaded(this.receipts);
+
+  @override
+  List<Object?> get props => [receipts];
+}
+
+class SingleReceiptLoaded extends ReceiptState {
+  final ResepItem receipt;
+  SingleReceiptLoaded(this.receipt);
+
+  @override
+  List<Object?> get props => [receipt];
+}
+
+class ReceiptError extends ReceiptState {
+  final String message;
+  ReceiptError(this.message);
+}
