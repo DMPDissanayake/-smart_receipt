@@ -293,6 +293,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
                   textColor: AppColors.initColors().nonChangeWhite,
                   onTapButton: () {
                     final updatedItem = ResepItem(
+                      id: widget.item.id,
                       title: _titleController.text,
                       price:
                           double.tryParse(

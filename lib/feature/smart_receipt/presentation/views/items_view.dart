@@ -78,7 +78,12 @@ class _ItemsViewState extends State<ItemsView> {
                           itemCount: resepItems!.length,
                           itemBuilder: (context, index) {
                             final item = resepItems![index];
-                            return ResepItemCard(resepItem: item, onTap: () {});
+                            return ResepItemCard(
+                              resepItem: item,
+                              onTap: () {
+                                _showDetailsBottomSheet(item);
+                              },
+                            );
                           },
                         ),
                       ],

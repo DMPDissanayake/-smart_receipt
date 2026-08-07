@@ -49,6 +49,13 @@ class IsarService {
     });
   }
 
+  Future<void> updateTransaction(ResepItemModel transaction) async {
+    final isar = await db;
+    await isar.writeTxn(() async {
+      await isar.resepItemModels.put(transaction);
+    });
+  }
+
   // 6. Live Stream
   Stream<List<ResepItemModel>> listenToTransactions() async* {
     final isar = await db;

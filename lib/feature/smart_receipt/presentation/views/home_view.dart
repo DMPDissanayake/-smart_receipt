@@ -84,20 +84,24 @@ class _HomeViewState extends State<HomeView> {
         child: BlocListener<ReceiptBloc, ReceiptState>(
           listener: (_, state) {
             if (state is ReceiptLoading) {
+              if (resepItems == null || resepItems!.isEmpty) {
+                setState(() {
+                  isLoading = true;
+                });
+              }
+            } else if (state is ReceiptLoaded) {
               setState(() {
-                isLoading = true;
+                resepItems = state.receipts;
+                isLoading = false;
               });
+              _bloc.add(LoadHomeSummaryEvent());
             } else if (state is HomeSummaryLoaded) {
               setState(() {
                 expenseSummary = state.summary;
                 isLoading = false;
               });
-            } else if (state is ReceiptLoaded) {
-              setState(() {
-                resepItems = state.receipts;
-                _bloc.add(LoadHomeSummaryEvent());
-                isLoading = false;
-              });
+            } else if (state is ReceiptOperationState && state.isSuccess) {
+              _bloc.add(LoadReceiptsEvent());
             }
           },
           child: SingleChildScrollView(

@@ -58,7 +58,6 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
           if (widget.item.id != null) {
             _bloc.add(DeleteReceiptEvent(widget.item.id!));
           }
-          // Close the dialog after dispatching
           Navigator.of(dialogContext).pop();
         },
       ),
@@ -71,7 +70,10 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
       bloc: _bloc,
       listener: (context, state) {
         if (state is ReceiptOperationState && state.isSuccess) {
-          Navigator.pop(context);
+          if (context.mounted) {
+            _bloc.add(LoadHomeSummaryEvent());
+            Navigator.of(context).pop();
+          }
         } else if (state is ReceiptError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

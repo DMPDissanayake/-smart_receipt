@@ -70,7 +70,7 @@ class ReceiptRepositoryImpl implements ReceiptRepository {
       ..dateTime = receipt.dateTime
       ..isIncome = receipt.isIncome ?? false;
 
-    await isarService.saveTransaction(model);
+    await isarService.updateTransaction(model);
   }
 
   @override
