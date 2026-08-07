@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entity/expense_summary.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
 
 abstract class ReceiptState extends Equatable {
@@ -39,4 +40,12 @@ class SingleReceiptLoaded extends ReceiptState {
 class ReceiptError extends ReceiptState {
   final String message;
   ReceiptError(this.message);
+}
+
+class HomeSummaryLoaded extends ReceiptState {
+  final ExpenseSummary summary;
+  HomeSummaryLoaded(this.summary);
+
+  @override
+  List<Object?> get props => [summary];
 }

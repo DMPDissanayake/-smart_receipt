@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/category_model.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entity/expense_summary.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
@@ -28,6 +29,7 @@ class _HomeViewState extends State<HomeView> {
   late final ReceiptBloc _bloc;
 
   List<ResepItem>? resepItems = [];
+  ExpenseSummary? expenseSummary;
 
   bool isLoading = true;
 
@@ -36,6 +38,7 @@ class _HomeViewState extends State<HomeView> {
     super.initState();
     _bloc = BlocProvider.of<ReceiptBloc>(context);
     _bloc.add(LoadReceiptsEvent());
+    _bloc.add(LoadHomeSummaryEvent());
   }
 
   void _showDetailsBottomSheet(ResepItem item) {
@@ -84,9 +87,15 @@ class _HomeViewState extends State<HomeView> {
               setState(() {
                 isLoading = true;
               });
+            } else if (state is HomeSummaryLoaded) {
+              setState(() {
+                expenseSummary = state.summary;
+                isLoading = false;
+              });
             } else if (state is ReceiptLoaded) {
               setState(() {
                 resepItems = state.receipts;
+                _bloc.add(LoadHomeSummaryEvent());
                 isLoading = false;
               });
             }
@@ -101,7 +110,9 @@ class _HomeViewState extends State<HomeView> {
                   onTapNotification: () {},
                 ),
                 SizedBox(height: 16.h),
-                ExpenseSummaryCard(),
+                isLoading
+                    ? Center(child: CircularProgressIndicator())
+                    : ExpenseSummaryCard(expenseSummary: expenseSummary!),
                 SizedBox(height: 32.h),
                 //Button Section
                 Padding(

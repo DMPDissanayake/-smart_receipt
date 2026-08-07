@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entity/expense_summary.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/smart_receipt_repository.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
@@ -91,6 +93,49 @@ class ReceiptBloc extends Bloc<ReceiptEvent, ReceiptState> {
             message: "Failed to delete receipt: $e",
           ),
         );
+      }
+    });
+
+    on<LoadHomeSummaryEvent>((event, emit) async {
+      emit(ReceiptLoading());
+      try {
+        final allReceipts = await repository.getAllReceipts();
+        final now = DateTime.now();
+        final currentMonthItems = allReceipts
+            .where(
+              (item) =>
+                  item.dateTime.month == now.month &&
+                  item.dateTime.year == now.year &&
+                  (item.isIncome == false || item.isIncome == null),
+            )
+            .toList();
+        final previousMonth = DateTime(now.year, now.month - 1);
+        final previousMonthItems = allReceipts
+            .where(
+              (item) =>
+                  item.dateTime.month == previousMonth.month &&
+                  item.dateTime.year == previousMonth.year &&
+                  (item.isIncome == false || item.isIncome == null),
+            )
+            .toList();
+        final totalSpentThisMonth = currentMonthItems.fold<double>(
+          0.0,
+          (sum, item) => sum + item.price,
+        );
+        final previousMonthSpent = previousMonthItems.fold<double>(
+          0.0,
+          (sum, item) => sum + item.price,
+        );
+        const double budgetLimit = 180000.0;
+        final summary = ExpenseSummary(
+          totalSpentThisMonth: totalSpentThisMonth,
+          previousMonthSpent: previousMonthSpent,
+          budgetLimit: budgetLimit,
+          currentMonthName: DateFormat('MMMM').format(now),
+        );
+        emit(HomeSummaryLoaded(summary));
+      } catch (e) {
+        emit(ReceiptError(e.toString()));
       }
     });
   }

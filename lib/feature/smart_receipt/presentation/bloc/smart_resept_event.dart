@@ -27,3 +27,5 @@ class DeleteReceiptEvent extends ReceiptEvent {
   final int id;
   DeleteReceiptEvent(this.id);
 }
+
+class LoadHomeSummaryEvent extends ReceiptEvent {}
