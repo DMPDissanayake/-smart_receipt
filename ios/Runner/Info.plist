@@ -24,6 +24,14 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Smart Receipt uses the camera to take a photo of your receipt so it can read the store, amount and date for you.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Smart Receipt needs access to your photos so you can pick a saved receipt image to scan.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Smart Receipt uses the microphone so you can add an expense by saying it out loud.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Smart Receipt uses speech recognition to turn your spoken expense into text and fill in the details for you.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
