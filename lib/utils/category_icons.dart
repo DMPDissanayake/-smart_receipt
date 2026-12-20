@@ -28,6 +28,7 @@ class CategoryIcons {
   static const IconData entertainment = Icons.movie_rounded;
   static const IconData health = Icons.medical_services_rounded;
   static const IconData travel = Icons.flight_takeoff_rounded;
+  static const IconData otherExpense = Icons.more_horiz_rounded;
 
   /// Icon for each built-in category, keyed by category name.
   static const Map<String, IconData> byCategoryName = {
@@ -44,6 +45,7 @@ class CategoryIcons {
     'Entertainment & Leisure': entertainment,
     'Health & Medical': health,
     'Travel & Holidays': travel,
+    'Other Expense': otherExpense,
   };
 
   /// Icons that earlier app versions saved (as code points) which are not a

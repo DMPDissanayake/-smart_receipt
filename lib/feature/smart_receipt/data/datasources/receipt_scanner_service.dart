@@ -73,17 +73,9 @@ class ReceiptScannerService {
             DateTime.tryParse(parsedData['date'].toString()) ?? DateTime.now();
       }
 
-      final String aiCategoryName = (parsedData['category'] ?? '')
-          .toString()
-          .trim()
-          .toLowerCase();
-
-      final matchedCategory = AppCategories.expenseCategories.firstWhere((cat) {
-        final String appCatName = cat.name.trim().toLowerCase();
-        return appCatName == aiCategoryName ||
-            appCatName.contains(aiCategoryName) ||
-            aiCategoryName.contains(appCatName);
-      }, orElse: () => AppCategories.expenseCategories.last);
+      final matchedCategory = AppCategories.matchExpenseCategory(
+        parsedData['category']?.toString(),
+      );
 
       return ResepItem(
         title: title,
@@ -155,17 +147,9 @@ class ReceiptScannerService {
             DateTime.tryParse(parsedData['date'].toString()) ?? DateTime.now();
       }
 
-      final String aiCategoryName = (parsedData['category'] ?? '')
-          .toString()
-          .trim()
-          .toLowerCase();
-
-      final matchedCategory = AppCategories.expenseCategories.firstWhere((cat) {
-        final String appCatName = cat.name.trim().toLowerCase();
-        return appCatName == aiCategoryName ||
-            appCatName.contains(aiCategoryName) ||
-            aiCategoryName.contains(appCatName);
-      }, orElse: () => AppCategories.expenseCategories.last);
+      final matchedCategory = AppCategories.matchExpenseCategory(
+        parsedData['category']?.toString(),
+      );
 
       return ResepItem(
         title: title,

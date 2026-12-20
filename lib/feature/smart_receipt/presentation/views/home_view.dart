@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/category_model.dart';
+import 'package:smart_receipt/utils/app_categories.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/expense_summary.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
@@ -54,12 +54,7 @@ class _HomeViewState extends State<HomeView> {
     final defaultItem = ResepItem(
       title: '',
       price: 0.0,
-      category: Category(
-        description: '',
-        name: 'Other',
-        icon: Icons.receipt_long,
-        color: Colors.grey,
-      ),
+      category: AppCategories.otherExpense,
       dateTime: DateTime.now(),
     );
 

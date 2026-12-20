@@ -87,6 +87,33 @@ class AppCategories {
       color: Color(0xFF14B8A6),
       description: 'Teal',
     ),
-    // ... (and so on for the rest of the categories)
+    otherExpense,
   ];
+
+  /// Default expense category for anything that can't be matched.
+  static const Category otherExpense = Category(
+    name: 'Other Expense',
+    icon: CategoryIcons.otherExpense,
+    color: Color(0xFF64748B),
+    description: 'Slate Grey',
+  );
+
+  /// Name the "add manually" sheet saved before "Other Expense" existed.
+  static const String legacyOtherName = 'Other';
+
+  /// Matches a category name (e.g. from the AI) to an expense category.
+  ///
+  /// Matching is exact after trimming, collapsing whitespace and ignoring
+  /// case. Anything else, including null or empty input, is [otherExpense].
+  static Category matchExpenseCategory(String? name) {
+    final wanted = _normalize(name);
+    if (wanted.isEmpty) return otherExpense;
+    for (final category in expenseCategories) {
+      if (_normalize(category.name) == wanted) return category;
+    }
+    return otherExpense;
+  }
+
+  static String _normalize(String? value) =>
+      (value ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 }
