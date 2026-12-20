@@ -115,6 +115,14 @@ class AppCategories {
     return null;
   }
 
+  /// The category for a stored name: the built-in one with that exact name,
+  /// "Other Expense" for the legacy "Other", otherwise the closest expense
+  /// category (see [matchExpenseCategory]).
+  static Category resolve(String? name) {
+    if (name == legacyOtherName) return otherExpense;
+    return byName(name) ?? matchExpenseCategory(name);
+  }
+
   /// Extra single words the AI or the user may use for a category.
   static const Map<String, Set<String>> expenseAliases = {
     'Groceries / Supermarket': {'grocery', 'supermarket'},

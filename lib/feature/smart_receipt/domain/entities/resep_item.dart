@@ -8,7 +8,9 @@ class ResepItem extends Equatable {
   final Category category;
   final DateTime dateTime;
   final String? description;
-  final int? id;
+
+  /// Firestore document id; null for an entry that is not saved yet.
+  final String? id;
   final bool? isIncome;
 
   const ResepItem({

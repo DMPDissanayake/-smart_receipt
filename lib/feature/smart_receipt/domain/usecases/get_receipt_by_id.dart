@@ -5,7 +5,7 @@ import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.d
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_repository.dart';
 
 /// One receipt by id. A missing receipt is a [ValidationFailure].
-class GetReceiptById implements UseCase<ResepItem, int> {
+class GetReceiptById implements UseCase<ResepItem, String> {
   final ReceiptRepository _repository;
   const GetReceiptById(this._repository);
 
@@ -15,7 +15,7 @@ class GetReceiptById implements UseCase<ResepItem, int> {
   );
 
   @override
-  Future<Result<ResepItem>> call(int id) async {
+  Future<Result<ResepItem>> call(String id) async {
     final result = await _repository.getReceiptById(id);
     return switch (result) {
       Success(value: final receipt?) => Success(receipt),

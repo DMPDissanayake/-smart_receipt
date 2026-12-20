@@ -178,7 +178,7 @@ class AuthRepositoryImpl with RepositoryGuard implements AuthRepository {
         );
         await _deletionStep(
           'clear local data',
-          _localState.clear,
+          () => _localState.clear(uid: user.uid),
           'Your account was deleted, but some data on this device could not '
               'be cleared. Please restart the app.',
         );

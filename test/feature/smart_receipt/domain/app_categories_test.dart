@@ -149,4 +149,14 @@ void main() {
       }
     });
   });
+
+  test('resolve: exact name, legacy Other, then the closest match', () {
+    expect(
+      AppCategories.resolve('Salary / Wages'),
+      AppCategories.incomeCategories.first,
+    );
+    expect(AppCategories.resolve('Other'), AppCategories.otherExpense);
+    expect(AppCategories.resolve('fuel').name, 'Transportation & Fuel');
+    expect(AppCategories.resolve(null), AppCategories.otherExpense);
+  });
 }

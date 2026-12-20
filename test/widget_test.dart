@@ -20,7 +20,7 @@ import 'helpers/fakes.dart';
 ReceiptBloc homeBloc(WidgetTester tester) =>
     tester.element(find.byType(HomeView)).read<ReceiptBloc>();
 
-ResepItem uber({int? id}) => ResepItem(
+ResepItem uber({String? id}) => ResepItem(
   id: id,
   title: 'Uber',
   price: 900,
@@ -37,7 +37,7 @@ void main() {
     await sl.reset();
     repository = FakeReceiptRepository([
       ResepItem(
-        id: 1,
+        id: '1',
         title: 'Keells Super',
         price: 2450,
         category: AppCategories.matchExpenseCategory('Groceries / Supermarket'),
@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Voice Note'), findsOneWidget);
     expect(find.text('Recent Transactions (1)'), findsOneWidget);
     expect(find.text('Keells Super'), findsOneWidget);
-    expect(find.text('Hello, DMP Dissnayake'), findsOneWidget);
+    expect(find.text('Hello, Ann Lee'), findsOneWidget);
   });
 
   testWidgets('a failed load shows the ErrorView, and Retry reloads', (
@@ -93,15 +93,16 @@ void main() {
     usePhoneSize(tester);
     await tester.pumpWidget(const SmartResept());
     await tester.pumpAndSettle();
-    // Initial load: LoadReceiptsEvent + LoadHomeSummaryEvent.
-    expect(repository.getAllCalls, 2);
+    // Home listens to live receipts instead of loading them.
+    expect(repository.watchCalls, 1);
+    expect(repository.getAllCalls, 0);
 
-    homeBloc(tester).add(AddReceiptEvent(uber(id: 2)));
+    homeBloc(tester).add(AddReceiptEvent(uber(id: '2')));
     await tester.pumpAndSettle();
 
-    // The write reloads once for the list and once for the summary. Before
-    // the fix, HomeView dispatched more loads on top of these.
-    expect(repository.getAllCalls, 4);
+    // The snapshot brings the new receipt: no reload, no second listener.
+    expect(repository.getAllCalls, 0);
+    expect(repository.watchCalls, 1);
     expect(find.text('Recent Transactions (2)'), findsOneWidget);
   });
 

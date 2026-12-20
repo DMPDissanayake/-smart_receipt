@@ -2,7 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:smart_receipt/feature/auth/data/datasources/account_data_eraser.dart';
+import 'package:smart_receipt/core/di/modules/smart_receipt_module.dart';
+import 'package:smart_receipt/core/session/session_provider.dart';
 import 'package:smart_receipt/feature/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:smart_receipt/feature/auth/data/datasources/auth_session_provider.dart';
 import 'package:smart_receipt/feature/auth/data/datasources/google_sign_in_client.dart';
 import 'package:smart_receipt/feature/auth/data/datasources/local_user_state.dart';
 import 'package:smart_receipt/feature/auth/data/datasources/user_profile_remote_data_source.dart';
@@ -43,8 +46,12 @@ void registerAuthData(GetIt sl) {
   sl.registerLazySingleton<AccountDataEraser>(
     () => FirestoreAccountDataEraser(sl()),
   );
+  sl.registerLazySingleton<SessionProvider>(() => AuthSessionProvider(sl()));
   sl.registerLazySingleton<LocalUserState>(
-    () => CompositeLocalUserState([sl<GoogleSignInClient>().disconnect]),
+    () => CompositeLocalUserState([
+      (_) => sl<GoogleSignInClient>().disconnect(),
+      ...localUserStateSteps(sl),
+    ]),
   );
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(

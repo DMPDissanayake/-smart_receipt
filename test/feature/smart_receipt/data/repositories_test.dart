@@ -1,70 +1,26 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:isar/isar.dart';
 import 'package:smart_receipt/core/error/exceptions.dart';
 import 'package:smart_receipt/core/error/failures.dart';
 import 'package:smart_receipt/core/network/connectivity_checker.dart';
 import 'package:smart_receipt/core/result/result.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_image_picker_data_source.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_local_data_source.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/settings_local_data_source.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_remote_data_source.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/mappers/receipt_mapper.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/models/resep_item_model.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/repositories/receipt_ai_repository_impl.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/repositories/receipt_image_repository_impl.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/repositories/receipt_repository_impl.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/repositories/settings_repository_impl.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/receipt_image_source.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entities/user_settings.dart';
 
 ResepItem item({int? id, bool? isIncome}) => ResepItem(
-  id: id,
+  id: id?.toString(),
   title: 'Keells',
   price: 10,
   category: AppCategories.otherExpense,
   dateTime: DateTime(2026, 12, 1),
   isIncome: isIncome,
 );
-
-/// In-memory local data source; throws [error] when set.
-class FakeLocal implements ReceiptLocalDataSource {
-  final Map<int, ResepItemModel> rows = {};
-  Object? error;
-  int _nextId = 1;
-
-  void _check() {
-    if (error case final e?) throw e;
-  }
-
-  @override
-  Future<List<ResepItemModel>> getAll() async {
-    _check();
-    return rows.values.toList();
-  }
-
-  @override
-  Future<ResepItemModel?> getById(int id) async {
-    _check();
-    return rows[id];
-  }
-
-  @override
-  Future<void> put(ResepItemModel model) async {
-    _check();
-    if (model.id == Isar.autoIncrement) model.id = _nextId++;
-    rows[model.id] = model;
-  }
-
-  @override
-  Future<void> delete(int id) async {
-    _check();
-    rows.remove(id);
-  }
-}
 
 class FakeRemote implements ReceiptRemoteDataSource {
   Object? error;
@@ -103,80 +59,11 @@ class FakeImagePicker extends ImagePicker {
 }
 
 void main() {
-  group('ReceiptRepositoryImpl', () {
-    late FakeLocal local;
-    late ReceiptRepositoryImpl repo;
-    setUp(() {
-      local = FakeLocal();
-      repo = ReceiptRepositoryImpl(local);
-    });
-
-    test(
-      'add stores a new expense with a fresh id, then reads it back',
-      () async {
-        expect(
-          (await repo.addReceipt(item(id: 42, isIncome: true))).isSuccess,
-          isTrue,
-        );
-        final all = (await repo.getAllReceipts()).getOrNull()!;
-        expect(all.single.id, 1);
-        expect(all.single.isIncome, isFalse);
-        expect((await repo.getReceiptById(1)).getOrNull()?.title, 'Keells');
-        expect(await repo.getReceiptById(99), const Success<ResepItem?>(null));
-      },
-    );
-
-    test('update and delete', () async {
-      local.rows[5] = ReceiptMapper.toModel(item(id: 5));
-      await repo.updateReceipt(
-        ResepItem(
-          id: 5,
-          title: 'Edited',
-          price: 1,
-          category: AppCategories.otherExpense,
-          dateTime: DateTime(2026),
-        ),
-      );
-      expect(local.rows[5]!.title, 'Edited');
-      await repo.deleteReceipt(5);
-      expect(local.rows, isEmpty);
-    });
-
-    test('data-source exceptions become failures, never throws', () async {
-      local.error = const CacheException('disk');
-      expect(
-        (await repo.getAllReceipts()).failureOrNull(),
-        isA<DatabaseFailure>(),
-      );
-      expect(
-        (await repo.addReceipt(item())).failureOrNull(),
-        isA<DatabaseFailure>(),
-      );
-      expect(
-        (await repo.getReceiptById(1)).failureOrNull(),
-        isA<DatabaseFailure>(),
-      );
-      expect(
-        (await repo.updateReceipt(item(id: 1))).failureOrNull(),
-        isA<DatabaseFailure>(),
-      );
-      expect(
-        (await repo.deleteReceipt(1)).failureOrNull(),
-        isA<DatabaseFailure>(),
-      );
-      local.error = StateError('odd');
-      expect(
-        (await repo.getAllReceipts()).failureOrNull(),
-        isA<UnknownFailure>(),
-      );
-    });
-  });
-
   group('ReceiptAiRepositoryImpl', () {
     test('returns the parsed receipt', () async {
       final repo = ReceiptAiRepositoryImpl(FakeRemote(), FakeConnectivity());
-      expect((await repo.scanImage('/a.jpg')).getOrNull()?.id, 1);
-      expect((await repo.parseText('x')).getOrNull()?.id, 2);
+      expect((await repo.scanImage('/a.jpg')).getOrNull()?.id, '1');
+      expect((await repo.parseText('x')).getOrNull()?.id, '2');
     });
 
     test('maps timeouts, AI and parse errors to failures', () async {
@@ -250,10 +137,5 @@ void main() {
         isA<UnknownFailure>(),
       );
     });
-  });
-
-  test('SettingsRepositoryImpl returns the default settings', () async {
-    final repo = SettingsRepositoryImpl(const DefaultSettingsLocalDataSource());
-    expect(await repo.getSettings(), const Success(UserSettings.defaults));
   });
 }

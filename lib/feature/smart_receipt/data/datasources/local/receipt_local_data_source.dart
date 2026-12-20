@@ -1,17 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:smart_receipt/core/error/exceptions.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/models/resep_item_model.dart';
 
-/// Stored receipts. Implementations throw [CacheException] on failure.
+/// Receipts saved on this device by app versions without accounts. Read
+/// only by the one-time legacy migration; normal reads and writes go to
+/// Firestore. Implementations throw [CacheException] on failure.
 abstract interface class ReceiptLocalDataSource {
-  /// All receipts, newest first.
   Future<List<ResepItemModel>> getAll();
-  Future<ResepItemModel?> getById(int id);
 
-  /// Inserts or replaces (by id) a receipt.
-  Future<void> put(ResepItemModel model);
-  Future<void> delete(int id);
+  /// Removes every local receipt (after a confirmed upload).
+  Future<void> deleteAll();
 }
 
 /// [ReceiptLocalDataSource] backed by Isar in the app documents folder.
@@ -31,7 +31,9 @@ class IsarReceiptLocalDataSource implements ReceiptLocalDataSource {
     return Isar.open(
       [ResepItemModelSchema],
       directory: dir.path,
-      inspector: true,
+      // The inspector exposes the database over a local web socket: debug
+      // builds only.
+      inspector: kDebugMode,
     );
   }
 
@@ -42,19 +44,9 @@ class IsarReceiptLocalDataSource implements ReceiptLocalDataSource {
   );
 
   @override
-  Future<ResepItemModel?> getById(int id) =>
-      _run('read receipt $id', (isar) => isar.resepItemModels.get(id));
-
-  @override
-  Future<void> put(ResepItemModel model) => _run(
-    'save receipt',
-    (isar) => isar.writeTxn(() => isar.resepItemModels.put(model)),
-  );
-
-  @override
-  Future<void> delete(int id) => _run(
-    'delete receipt $id',
-    (isar) => isar.writeTxn(() => isar.resepItemModels.delete(id)),
+  Future<void> deleteAll() => _run(
+    'delete local receipts',
+    (isar) => isar.writeTxn(() => isar.resepItemModels.clear()),
   );
 
   Future<T> _run<T>(String action, Future<T> Function(Isar isar) body) async {

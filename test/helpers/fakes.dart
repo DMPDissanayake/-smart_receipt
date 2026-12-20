@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:smart_receipt/core/error/failures.dart';
 import 'package:smart_receipt/core/result/result.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/receipt_image_source.dart';
@@ -9,10 +11,17 @@ import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/settings_repository.dart';
 
 /// In-memory receipts. Set [failure] to make every call fail with it.
+/// [watchReceipts] emits the list on listen and after every change, like a
+/// Firestore snapshot listener.
 class FakeReceiptRepository implements ReceiptRepository {
   final List<ResepItem> items;
+  final StreamController<Result<List<ResepItem>>> _changes =
+      StreamController.broadcast();
   Failure? failure;
   int getAllCalls = 0;
+  int watchCalls = 0;
+  int activeWatchers = 0;
+  int _nextId = 100;
 
   FakeReceiptRepository([List<ResepItem>? items]) : items = items ?? [];
 
@@ -21,6 +30,15 @@ class FakeReceiptRepository implements ReceiptRepository {
     return failure == null ? Success(value()) : Err(failure);
   }
 
+  Result<void> _write(void Function() change) {
+    final result = _respond(change);
+    if (result.isSuccess) _changes.add(Success(List.of(items)));
+    return result;
+  }
+
+  /// Sends a failure to live listeners, like a broken snapshot listener.
+  void failWatchers(Failure failure) => _changes.add(Err(failure));
+
   @override
   Future<Result<List<ResepItem>>> getAllReceipts() async {
     getAllCalls++;
@@ -28,11 +46,34 @@ class FakeReceiptRepository implements ReceiptRepository {
   }
 
   @override
-  Future<Result<void>> addReceipt(ResepItem receipt) async =>
-      _respond(() => items.add(receipt));
+  Stream<Result<List<ResepItem>>> watchReceipts() async* {
+    watchCalls++;
+    activeWatchers++;
+    try {
+      yield _respond(() => List.of(items));
+      yield* _changes.stream;
+    } finally {
+      activeWatchers--;
+    }
+  }
 
   @override
-  Future<Result<ResepItem?>> getReceiptById(int id) async => _respond(() {
+  Future<Result<void>> addReceipt(ResepItem receipt) async => _write(
+    () => items.add(
+      ResepItem(
+        id: receipt.id ?? '${_nextId++}',
+        title: receipt.title,
+        price: receipt.price,
+        category: receipt.category,
+        dateTime: receipt.dateTime,
+        description: receipt.description,
+        isIncome: receipt.isIncome,
+      ),
+    ),
+  );
+
+  @override
+  Future<Result<ResepItem?>> getReceiptById(String id) async => _respond(() {
     for (final item in items) {
       if (item.id == id) return item;
     }
@@ -40,21 +81,23 @@ class FakeReceiptRepository implements ReceiptRepository {
   });
 
   @override
-  Future<Result<void>> updateReceipt(ResepItem receipt) async => _respond(() {
+  Future<Result<void>> updateReceipt(ResepItem receipt) async => _write(() {
     final index = items.indexWhere((item) => item.id == receipt.id);
     if (index >= 0) items[index] = receipt;
   });
 
   @override
-  Future<Result<void>> deleteReceipt(int id) async =>
-      _respond(() => items.removeWhere((item) => item.id == id));
+  Future<Result<void>> deleteReceipt(String id) async =>
+      _write(() => items.removeWhere((item) => item.id == id));
 }
 
 class FakeSettingsRepository implements SettingsRepository {
+  static const named = UserSettings(monthlyBudget: 180000, userName: 'Ann Lee');
+
   UserSettings settings;
   Failure? failure;
 
-  FakeSettingsRepository([this.settings = UserSettings.defaults]);
+  FakeSettingsRepository([this.settings = named]);
 
   @override
   Future<Result<UserSettings>> getSettings() async {

@@ -42,11 +42,8 @@ class _HomeViewState extends State<HomeView> {
     _load();
   }
 
-  void _load() {
-    _bloc
-      ..add(const LoadReceiptsEvent())
-      ..add(const LoadHomeSummaryEvent());
-  }
+  /// Starts (or, on Retry, restarts) the live receipts subscription.
+  void _load() => _bloc.add(const WatchReceiptsEvent());
 
   void _showDetailsBottomSheet(ResepItem item) {
     showModalBottomSheet(

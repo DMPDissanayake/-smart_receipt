@@ -17,6 +17,8 @@ import 'package:smart_receipt/feature/smart_receipt/domain/usecases/pick_receipt
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/scan_receipt_image.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/update_receipt.dart';
 
+import 'package:smart_receipt/feature/smart_receipt/domain/usecases/watch_receipts.dart';
+
 import '../../../helpers/fakes.dart';
 
 ResepItem receipt({
@@ -25,7 +27,7 @@ ResepItem receipt({
   required DateTime date,
   bool? isIncome,
 }) => ResepItem(
-  id: id,
+  id: id?.toString(),
   title: 'Shop $id',
   price: price,
   category: AppCategories.otherExpense,
@@ -51,7 +53,7 @@ void main() {
       expect((await UpdateReceipt(repo)(edited)).isSuccess, isTrue);
       expect(repo.items.single.price, 999);
 
-      expect((await DeleteReceipt(repo)(1)).isSuccess, isTrue);
+      expect((await DeleteReceipt(repo)('1')).isSuccess, isTrue);
       expect(repo.items, isEmpty);
     });
 
@@ -64,7 +66,7 @@ void main() {
         dbFailure,
       );
       expect((await UpdateReceipt(repo)(item)).failureOrNull(), dbFailure);
-      expect((await DeleteReceipt(repo)(1)).failureOrNull(), dbFailure);
+      expect((await DeleteReceipt(repo)('1')).failureOrNull(), dbFailure);
     });
   });
 
@@ -72,17 +74,17 @@ void main() {
     test('returns the receipt when it exists', () async {
       final item = receipt(id: 5, date: DateTime(2026));
       final repo = FakeReceiptRepository([item]);
-      expect(await GetReceiptById(repo)(5), Success(item));
+      expect(await GetReceiptById(repo)('5'), Success(item));
     });
 
     test('returns a not-found ValidationFailure when missing', () async {
-      final result = await GetReceiptById(FakeReceiptRepository())(5);
+      final result = await GetReceiptById(FakeReceiptRepository())('5');
       expect(result.failureOrNull(), GetReceiptById.notFound);
     });
 
     test('passes repository failures through', () async {
       final repo = FakeReceiptRepository()..failure = dbFailure;
-      expect((await GetReceiptById(repo)(5)).failureOrNull(), dbFailure);
+      expect((await GetReceiptById(repo)('5')).failureOrNull(), dbFailure);
     });
   });
 
@@ -160,7 +162,7 @@ void main() {
   test('GetUserSettings returns the repository settings', () async {
     expect(
       await GetUserSettings(FakeSettingsRepository())(const NoParams()),
-      const Success(UserSettings.defaults),
+      const Success(FakeSettingsRepository.named),
     );
   });
 
@@ -194,5 +196,21 @@ void main() {
       );
       expect(images.lastSource, ReceiptImageSource.gallery);
     });
+  });
+
+  test('WatchReceipts streams the repository', () async {
+    final repo = FakeReceiptRepository([receipt(id: 1, date: DateTime(2026))]);
+    final first = await WatchReceipts(repo)().first;
+    expect(first.getOrNull(), hasLength(1));
+  });
+
+  test('GetMonthlySummary.summarize works on loaded receipts', () {
+    final summary = GetMonthlySummary(
+      FakeReceiptRepository(),
+      FakeSettingsRepository(),
+      clock: () => DateTime(2026, 12, 20),
+    ).summarize([receipt(id: 1, price: 40, date: DateTime(2026, 12, 2))], 100);
+    expect(summary.totalSpentThisMonth, 40);
+    expect(summary.budgetLimit, 100);
   });
 }

@@ -24,13 +24,13 @@ void main() {
       () async {
         final ran = <int>[];
         final state = CompositeLocalUserState([
-          () async => ran.add(1),
-          () async => throw StateError('first'),
-          () async => throw StateError('second'),
-          () async => ran.add(4),
+          (_) async => ran.add(1),
+          (_) async => throw StateError('first'),
+          (_) async => throw StateError('second'),
+          (uid) async => ran.add(uid.length),
         ]);
         await expectLater(
-          state.clear(),
+          state.clear(uid: 'abcd'),
           throwsA(
             isA<StateError>().having((e) => e.message, 'message', 'first'),
           ),
@@ -40,7 +40,7 @@ void main() {
     );
 
     test('succeeds when every step does', () async {
-      await const CompositeLocalUserState([]).clear();
+      await const CompositeLocalUserState([]).clear(uid: 'x');
     });
   });
 

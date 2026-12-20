@@ -20,8 +20,14 @@ final class AddReceiptEvent extends ReceiptEvent {
   List<Object?> get props => [receipt];
 }
 
+/// Start (or restart) listening to the receipts; every change, from this
+/// device or another, updates the list and the summary.
+final class WatchReceiptsEvent extends ReceiptEvent {
+  const WatchReceiptsEvent();
+}
+
 final class GetReceiptByIdEvent extends ReceiptEvent {
-  final int id;
+  final String id;
   const GetReceiptByIdEvent(this.id);
 
   @override
@@ -37,7 +43,7 @@ final class UpdateReceiptEvent extends ReceiptEvent {
 }
 
 final class DeleteReceiptEvent extends ReceiptEvent {
-  final int id;
+  final String id;
   const DeleteReceiptEvent(this.id);
 
   @override

@@ -42,37 +42,32 @@ void main() {
     });
   });
 
-  group('receipt round trip', () {
-    test('entity -> model -> entity keeps every field', () {
-      final entity = ResepItem(
-        id: 7,
-        title: 'Keells Super',
-        price: 2450.5,
-        category: AppCategories.expenseCategories.first,
-        dateTime: DateTime(2026, 12, 18),
-        description: 'weekly shop',
-        isIncome: false,
-      );
-      final model = ReceiptMapper.toModel(entity);
-      expect(model.id, 7);
+  group('legacy receipt', () {
+    test('model -> entity keeps every field; the Isar id becomes a string', () {
+      final model = ResepItemModel()
+        ..id = 7
+        ..title = 'Keells Super'
+        ..price = 2450.5
+        ..dateTime = DateTime(2026, 12, 18)
+        ..description = 'weekly shop'
+        ..isIncome = false
+        ..category = (CategoryModel()
+          ..name = 'Groceries / Supermarket'
+          ..iconCodePoint = CategoryIcons.forKey('groceries').codePoint
+          ..colorValue = 0xFFF59E0B
+          ..description = 'Amber / Orange');
       expect(
-        model.category.iconCodePoint,
-        CategoryIcons.forKey('groceries').codePoint,
-      );
-      expect(ReceiptMapper.toEntity(model), entity);
-    });
-
-    test('a null id is left for Isar to assign; isIncome defaults false', () {
-      final model = ReceiptMapper.toModel(
+        ReceiptMapper.toEntity(model),
         ResepItem(
-          title: 'x',
-          price: 1,
-          category: AppCategories.otherExpense,
-          dateTime: DateTime(2026),
+          id: '7',
+          title: 'Keells Super',
+          price: 2450.5,
+          category: AppCategories.expenseCategories.first,
+          dateTime: DateTime(2026, 12, 18),
+          description: 'weekly shop',
+          isIncome: false,
         ),
       );
-      expect(model.id, ResepItemModel().id);
-      expect(model.isIncome, isFalse);
     });
   });
 }

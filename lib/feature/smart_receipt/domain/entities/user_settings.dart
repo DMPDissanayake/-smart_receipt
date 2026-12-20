@@ -7,10 +7,11 @@ class UserSettings extends Equatable {
 
   const UserSettings({required this.monthlyBudget, required this.userName});
 
-  /// Values used until the user can change them in the app.
+  /// Values used until the profile document says otherwise. The name is
+  /// empty: the signed-in user's display name replaces it.
   static const UserSettings defaults = UserSettings(
     monthlyBudget: 180000.0,
-    userName: 'DMP Dissnayake',
+    userName: '',
   );
 
   @override

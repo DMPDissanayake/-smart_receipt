@@ -27,12 +27,14 @@ class GetMonthlySummary implements UseCase<ExpenseSummary, NoParams> {
     final settingsResult = await _settings.getSettings();
     return switch ((receiptsResult, settingsResult)) {
       (Success(value: final receipts), Success(value: final settings)) =>
-        Success(_summarize(receipts, settings.monthlyBudget)),
+        Success(summarize(receipts, settings.monthlyBudget)),
       (Err(:final failure), _) || (_, Err(:final failure)) => Err(failure),
     };
   }
 
-  ExpenseSummary _summarize(List<ResepItem> receipts, double budget) {
+  /// The summary for receipts already loaded (e.g. from a live snapshot),
+  /// without reading the repository again.
+  ExpenseSummary summarize(List<ResepItem> receipts, double budget) {
     final now = _clock();
     final previousMonth = DateTime(now.year, now.month - 1);
     return ExpenseSummary(

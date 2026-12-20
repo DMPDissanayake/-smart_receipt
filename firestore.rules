@@ -1,0 +1,85 @@
+rules_version = '2';
+
+// Smart Receipt: each user can read and write only their own documents,
+// and only after verifying their email (Google accounts are verified).
+// Field names match lib/feature/*/data/mappers.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isVerifiedOwner(uid) {
+      return isOwner(uid) && request.auth.token.email_verified == true;
+    }
+
+    function optionalString(data, field, maxSize) {
+      return data.get(field, null) == null
+        || (data[field] is string && data[field].size() <= maxSize);
+    }
+
+    match /users/{uid} {
+      function validProfile(data) {
+        return data.keys().hasOnly(['displayName', 'email', 'photoUrl',
+            'budget', 'legacyMigrated', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['displayName', 'email', 'legacyMigrated',
+            'createdAt', 'updatedAt'])
+          && data.displayName is string && data.displayName.size() <= 50
+          && data.email is string && data.email.size() <= 320
+          && optionalString(data, 'photoUrl', 2048)
+          && (data.get('budget', null) == null
+            || (data.budget is number && data.budget >= 0
+              && data.budget <= 1000000000000))
+          && data.legacyMigrated is bool
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time;
+      }
+
+      allow read, delete: if isVerifiedOwner(uid);
+
+      // Sign-up writes the profile before the email is verified, so create
+      // only needs the owner. It cannot claim a finished migration.
+      allow create: if isOwner(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.legacyMigrated == false
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isVerifiedOwner(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      match /receipts/{receiptId} {
+        function validReceipt(data) {
+          return data.keys().hasOnly(['title', 'price', 'category',
+              'dateTime', 'isIncome', 'description', 'createdAt',
+              'updatedAt'])
+            && data.keys().hasAll(['title', 'price', 'category', 'dateTime',
+              'isIncome', 'createdAt', 'updatedAt'])
+            && data.title is string && data.title.size() <= 200
+            && data.price is number && data.price >= 0
+            && data.price <= 1000000000000
+            && data.category is string && data.category.size() > 0
+            && data.category.size() <= 100
+            && data.dateTime is timestamp
+            && data.isIncome is bool
+            && optionalString(data, 'description', 1000)
+            && data.createdAt is timestamp
+            && data.updatedAt == request.time;
+        }
+
+        allow read, delete: if isVerifiedOwner(uid);
+        allow create: if isVerifiedOwner(uid)
+          && validReceipt(request.resource.data);
+        allow update: if isVerifiedOwner(uid)
+          && validReceipt(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

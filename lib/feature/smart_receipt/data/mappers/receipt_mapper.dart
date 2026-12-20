@@ -7,15 +7,14 @@ import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.d
 /// Colour for stored categories that have none (Material grey 500).
 const int kUnknownCategoryColor = 0xFF9E9E9E;
 
-/// Converts between the Isar models and the domain entities.
-///
-/// The domain never sees Isar types; this is the only place that knows the
-/// stored layout, including data written by earlier app versions.
+/// Reads the Isar models written by app versions without accounts, for the
+/// legacy migration. The only place that knows that layout, including its
+/// icon code points and the old "Other" placeholder.
 class ReceiptMapper {
   const ReceiptMapper._();
 
   static ResepItem toEntity(ResepItemModel model) => ResepItem(
-    id: model.id,
+    id: '${model.id}',
     title: model.title,
     price: model.price,
     category: categoryToEntity(model.category),
@@ -23,20 +22,6 @@ class ReceiptMapper {
     description: model.description,
     isIncome: model.isIncome,
   );
-
-  /// Builds a model to store. A null [ResepItem.id] lets Isar assign one.
-  static ResepItemModel toModel(ResepItem entity) {
-    final model = ResepItemModel()
-      ..title = entity.title
-      ..price = entity.price
-      ..category = categoryToModel(entity.category)
-      ..dateTime = entity.dateTime
-      ..description = entity.description
-      ..isIncome = entity.isIncome ?? false;
-    final id = entity.id;
-    if (id != null) model.id = id;
-    return model;
-  }
 
   static Category categoryToEntity(CategoryModel model) {
     // Records saved by the old "add manually" sheet used a placeholder
@@ -54,10 +39,4 @@ class ReceiptMapper {
       description: model.description ?? '',
     );
   }
-
-  static CategoryModel categoryToModel(Category category) => CategoryModel()
-    ..name = category.name
-    ..iconCodePoint = CategoryIcons.forKey(category.iconKey).codePoint
-    ..colorValue = category.colorValue
-    ..description = category.description;
 }

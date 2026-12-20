@@ -231,5 +231,5 @@ class FakeLocalUserState with _Scripted implements LocalUserState {
   FakeLocalUserState(this.log);
 
   @override
-  Future<void> clear() async => call('clearLocal');
+  Future<void> clear({required String uid}) async => call('clearLocal');
 }

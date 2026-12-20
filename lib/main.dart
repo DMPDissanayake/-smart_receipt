@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_receipt/app/smart_resept.dart';
@@ -31,6 +32,11 @@ void main() {
       return;
     }
     logger.info('Firebase connected: ${Firebase.app().options.projectId}');
+    // Firestore is the source of truth; its on-device cache keeps receipts
+    // readable and writable offline. Must be set before first use.
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: true,
+    );
 
     await DotenvEnvConfig.load(logger);
     await setupDependencies(logger: logger);
