@@ -1,5 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Gemini API calls (receipt and voice parsing) need network access in release builds. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Voice expense entry (speech_to_text). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- No CAMERA or storage permission: image_picker uses the system camera
+         intent and the system photo picker, which need neither. Declaring CAMERA
+         without requesting it at runtime would make the camera intent fail. -->
     <application
         android:label="Smart Receipt"
         android:name="${applicationName}"
@@ -41,6 +47,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- speech_to_text: lets the app find the speech recognition service on Android 11+. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>
