@@ -39,6 +39,38 @@ void main() {
       });
     });
 
+    test('AuthFailure titles and actions', () {
+      final cases = <AuthFailureReason, (String, FailureAction)>{
+        AuthFailureReason.invalidCredentials: (
+          'Sign-in problem',
+          FailureAction.none,
+        ),
+        AuthFailureReason.emailNotVerified: (
+          'Verify your email',
+          FailureAction.none,
+        ),
+        AuthFailureReason.requiresRecentLogin: (
+          'Confirm it is you',
+          FailureAction.none,
+        ),
+        AuthFailureReason.accountDeletionIncomplete: (
+          'Account not deleted',
+          FailureAction.retry,
+        ),
+        AuthFailureReason.signInFailed: (
+          'Sign-in problem',
+          FailureAction.retry,
+        ),
+      };
+      cases.forEach((reason, expected) {
+        final failure = AuthFailure(reason);
+        final view = presentFailure(failure);
+        expect(view.title, expected.$1, reason: reason.name);
+        expect(view.action, expected.$2, reason: reason.name);
+        expect(view.message, failure.userMessage);
+      });
+    });
+
     test('never shows the technical message', () {
       const failure = UnknownFailure(technicalMessage: 'StateError: secret');
       final view = presentFailure(failure);

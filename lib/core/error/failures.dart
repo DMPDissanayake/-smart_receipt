@@ -93,6 +93,86 @@ final class ValidationFailure extends Failure {
   });
 }
 
+/// Why an authentication action failed. Each reason has a safe default
+/// message in [AuthFailure].
+enum AuthFailureReason {
+  invalidCredentials,
+  emailAlreadyInUse,
+  weakPassword,
+  userDisabled,
+  userNotFound,
+  tooManyRequests,
+  requiresRecentLogin,
+  accountExistsWithDifferentCredential,
+
+  /// The user closed the Google account picker. The UI treats this as a
+  /// silent no-op, never as an error.
+  googleSignInCancelled,
+  emailNotVerified,
+  notSignedIn,
+
+  /// Google or Firebase refused the sign-in for another reason, such as a
+  /// provider that is not enabled or a misconfigured client.
+  signInFailed,
+
+  /// Account deletion stopped part-way; the message says what was deleted.
+  accountDeletionIncomplete,
+}
+
+/// An authentication action failed.
+///
+/// Messages never say whether an email is registered: a wrong password and
+/// an unknown email read the same.
+final class AuthFailure extends Failure {
+  final AuthFailureReason reason;
+
+  /// The email the failure is about, when the action needs it to continue
+  /// (set for [AuthFailureReason.accountExistsWithDifferentCredential]).
+  final String? email;
+
+  AuthFailure(
+    this.reason, {
+    String? userMessage,
+    super.technicalMessage,
+    this.email,
+  }) : super(
+         code: 'auth_${reason.name}',
+         userMessage: userMessage ?? defaultMessage(reason),
+       );
+
+  static const String _wrongEmailOrPassword = 'Incorrect email or password.';
+
+  static String defaultMessage(AuthFailureReason reason) => switch (reason) {
+    AuthFailureReason.invalidCredentials ||
+    AuthFailureReason.userNotFound => _wrongEmailOrPassword,
+    AuthFailureReason.emailAlreadyInUse =>
+      'An account already exists for this email. Try signing in instead.',
+    AuthFailureReason.weakPassword =>
+      'Choose a stronger password: at least 8 characters with a letter '
+          'and a number.',
+    AuthFailureReason.userDisabled =>
+      'This account has been disabled. Please contact support.',
+    AuthFailureReason.tooManyRequests =>
+      'Too many attempts. Please wait a few minutes and try again.',
+    AuthFailureReason.requiresRecentLogin =>
+      "For your security, please confirm it's you to continue.",
+    AuthFailureReason.accountExistsWithDifferentCredential =>
+      'You already have an account with this email. Enter its password to '
+          'connect Google sign-in to it.',
+    AuthFailureReason.googleSignInCancelled => 'Google sign-in was cancelled.',
+    AuthFailureReason.emailNotVerified =>
+      'Please verify your email address to continue.',
+    AuthFailureReason.notSignedIn => 'Please sign in to continue.',
+    AuthFailureReason.signInFailed =>
+      "We couldn't sign you in. Please try again.",
+    AuthFailureReason.accountDeletionIncomplete =>
+      "We couldn't finish deleting your account. Please try again.",
+  };
+
+  @override
+  List<Object?> get props => [...super.props, reason, email];
+}
+
 /// Anything not covered by the other failures.
 final class UnknownFailure extends Failure {
   const UnknownFailure({

@@ -66,6 +66,21 @@ FailureView presentFailure(Failure failure) => switch (failure) {
     action: FailureAction.none,
     icon: Icons.info_outline_rounded,
   ),
+  AuthFailure(:final reason) => FailureView(
+    title: switch (reason) {
+      AuthFailureReason.emailNotVerified => 'Verify your email',
+      AuthFailureReason.requiresRecentLogin => 'Confirm it is you',
+      AuthFailureReason.accountDeletionIncomplete => 'Account not deleted',
+      _ => 'Sign-in problem',
+    },
+    message: failure.userMessage,
+    action: switch (reason) {
+      AuthFailureReason.signInFailed ||
+      AuthFailureReason.accountDeletionIncomplete => FailureAction.retry,
+      _ => FailureAction.none,
+    },
+    icon: Icons.person_off_outlined,
+  ),
   UnknownFailure() => FailureView(
     title: 'Something went wrong',
     message: failure.userMessage,
