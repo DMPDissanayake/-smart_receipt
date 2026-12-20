@@ -2,10 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_receipt/app/smart_resept.dart';
 import 'package:smart_receipt/core/di/injection_container.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/repositories/smart_receipt_repository.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_repository.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
-import 'package:smart_receipt/utils/app_categories.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 
 /// In-memory repository so the app can run without Isar or the network.
 class FakeReceiptRepository implements ReceiptRepository {

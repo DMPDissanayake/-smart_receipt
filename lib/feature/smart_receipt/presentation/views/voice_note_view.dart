@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 import 'package:smart_receipt/core/di/injection_container.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/datasources/receipt_scanner_service.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_scanner_service.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
@@ -12,7 +12,7 @@ import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt
 import 'package:smart_receipt/shared/widgets/receipt_app_bar.dart';
 import 'package:smart_receipt/utils/app_animations.dart';
 import 'package:smart_receipt/utils/app_dimensions.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 import 'package:smart_receipt/utils/app_images.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';

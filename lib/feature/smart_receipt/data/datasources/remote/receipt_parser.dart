@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
-import 'package:smart_receipt/utils/app_categories.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 
 /// Thrown when the AI response can't be turned into a receipt.
 class ReceiptParseException implements Exception {

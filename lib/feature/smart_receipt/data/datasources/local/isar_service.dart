@@ -1,6 +1,6 @@
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
-import '../models/resep_item_model.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/models/resep_item_model.dart';
 
 class IsarService {
   late Future<Isar> db;

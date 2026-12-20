@@ -1,4 +1,4 @@
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 
 abstract class ReceiptRepository {
   Future<void> addReceipt(ResepItem receipt);

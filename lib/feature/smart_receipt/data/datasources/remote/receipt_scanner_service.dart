@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/datasources/receipt_parser.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_parser.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 import 'package:smart_receipt/utils/app_constants.dart';
 
 class ReceiptScannerService {

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/datasources/receipt_parser.dart';
-import 'package:smart_receipt/utils/app_categories.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_parser.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 
 void main() {
   final now = DateTime(2026, 12, 20);

@@ -1,90 +1,90 @@
-import 'package:flutter/material.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/category_model.dart';
-import 'package:smart_receipt/utils/category_icons.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/category.dart';
 
+/// The built-in categories. Pure Dart, so the AI prompts, the matcher and the
+/// UI all read the same single list.
 class AppCategories {
   AppCategories._();
 
-  static final List<Category> incomeCategories = [
-    const Category(
+  static const List<Category> incomeCategories = [
+    Category(
       name: 'Salary / Wages',
-      icon: CategoryIcons.salary,
-      color: Color(0xFF10B981),
+      iconKey: 'salary',
+      colorValue: 0xFF10B981,
       description: 'Emerald Green (Primary income)',
     ),
-    const Category(
+    Category(
       name: 'Business / Freelance',
-      icon: CategoryIcons.business,
-      color: Color(0xFF0D9488),
+      iconKey: 'business',
+      colorValue: 0xFF0D9488,
       description: 'Teal Green',
     ),
-    const Category(
+    Category(
       name: 'Investments / Dividends',
-      icon: CategoryIcons.investments,
-      color: Color(0xFF059669),
+      iconKey: 'investments',
+      colorValue: 0xFF059669,
       description: 'Deep Forest Green',
     ),
-    const Category(
+    Category(
       name: 'Gifts / Allowance',
-      icon: CategoryIcons.gifts,
-      color: Color(0xFF34D399),
+      iconKey: 'gifts',
+      colorValue: 0xFF34D399,
       description: 'Mint Green',
     ),
-    const Category(
+    Category(
       name: 'Other Income',
-      icon: CategoryIcons.otherIncome,
-      color: Color(0xFF14B8A6),
+      iconKey: 'otherIncome',
+      colorValue: 0xFF14B8A6,
       description: 'Aqua Green',
     ),
   ];
 
-  static final List<Category> expenseCategories = [
-    const Category(
+  static const List<Category> expenseCategories = [
+    Category(
       name: 'Groceries / Supermarket',
-      icon: CategoryIcons.groceries,
-      color: Color(0xFFF59E0B),
+      iconKey: 'groceries',
+      colorValue: 0xFFF59E0B,
       description: 'Amber / Orange',
     ),
-    const Category(
+    Category(
       name: 'Dining & Food',
-      icon: CategoryIcons.dining,
-      color: Color(0xFFEF4444),
+      iconKey: 'dining',
+      colorValue: 0xFFEF4444,
       description: 'Crimson Red',
     ),
-    const Category(
+    Category(
       name: 'Transportation & Fuel',
-      icon: CategoryIcons.transportation,
-      color: Color(0xFF3B82F6),
+      iconKey: 'transportation',
+      colorValue: 0xFF3B82F6,
       description: 'Electric Blue',
     ),
-    const Category(
+    Category(
       name: 'Bills & Utilities',
-      icon: CategoryIcons.bills,
-      color: Color(0xFF6366F1),
+      iconKey: 'bills',
+      colorValue: 0xFF6366F1,
       description: 'Indigo / Slate',
     ),
-    const Category(
+    Category(
       name: 'Shopping & Clothing',
-      icon: CategoryIcons.shopping,
-      color: Color(0xFFEC4899),
+      iconKey: 'shopping',
+      colorValue: 0xFFEC4899,
       description: 'Pink',
     ),
-    const Category(
+    Category(
       name: 'Entertainment & Leisure',
-      icon: CategoryIcons.entertainment,
-      color: Color(0xFF8B5CF6),
+      iconKey: 'entertainment',
+      colorValue: 0xFF8B5CF6,
       description: 'Soft Purple',
     ),
-    const Category(
+    Category(
       name: 'Health & Medical',
-      icon: CategoryIcons.health,
-      color: Color(0xFF06B6D4),
+      iconKey: 'health',
+      colorValue: 0xFF06B6D4,
       description: 'Cyan',
     ),
-    const Category(
+    Category(
       name: 'Travel & Holidays',
-      icon: CategoryIcons.travel,
-      color: Color(0xFF14B8A6),
+      iconKey: 'travel',
+      colorValue: 0xFF14B8A6,
       description: 'Teal',
     ),
     otherExpense,
@@ -93,13 +93,25 @@ class AppCategories {
   /// Default expense category for anything that can't be matched.
   static const Category otherExpense = Category(
     name: 'Other Expense',
-    icon: CategoryIcons.otherExpense,
-    color: Color(0xFF64748B),
+    iconKey: 'otherExpense',
+    colorValue: 0xFF64748B,
     description: 'Slate Grey',
   );
 
+  /// Names of the expense categories, in display order.
+  static List<String> get expenseCategoryNames =>
+      [for (final category in expenseCategories) category.name];
+
   /// Name the "add manually" sheet saved before "Other Expense" existed.
   static const String legacyOtherName = 'Other';
+
+  /// The built-in category (income or expense) with exactly this [name].
+  static Category? byName(String? name) {
+    for (final category in [...expenseCategories, ...incomeCategories]) {
+      if (category.name == name) return category;
+    }
+    return null;
+  }
 
   /// Matches a category name (e.g. from the AI) to an expense category.
   ///

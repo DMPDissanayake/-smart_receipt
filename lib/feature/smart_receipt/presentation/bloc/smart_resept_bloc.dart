@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/expense_summary.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/repositories/smart_receipt_repository.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/expense_summary.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_repository.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
 

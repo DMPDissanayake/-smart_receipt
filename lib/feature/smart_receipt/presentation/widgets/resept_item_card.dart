@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/category_style.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_receipt/utils/app_dimensions.dart';
 
