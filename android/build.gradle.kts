@@ -15,6 +15,18 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+// isar_flutter_libs 3.1.0+1 (no longer maintained) hard-codes compileSdkVersion 30.
+// Current AndroidX resources use android:attr/lStar (API 31+), so its release
+// resource verification fails ("resource android:attr/lStar not found").
+// Compile that one plugin against a current SDK. Must be registered before
+// evaluationDependsOn(":app") below, which triggers project evaluation.
+subprojects {
+    if (name == "isar_flutter_libs") {
+        afterEvaluate {
+            extensions.getByType(com.android.build.gradle.LibraryExtension::class.java).compileSdk = 36
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }
