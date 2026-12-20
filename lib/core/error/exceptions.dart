@@ -45,3 +45,31 @@ final class ParseException extends AppException {
 final class PermissionException extends AppException {
   const PermissionException(super.message, {super.cause});
 }
+
+/// Signing in or managing the account failed. [code] is the Firebase Auth
+/// error code (e.g. `invalid-credential`) or one of the app's own codes
+/// below; mapErrorToFailure turns it into an AuthFailure.
+final class AuthException extends AppException {
+  final String code;
+
+  /// The email the error is about, when Firebase reports one.
+  final String? email;
+
+  const AuthException(this.code, {String? message, this.email, super.cause})
+    : super(message ?? code);
+
+  /// The user closed the Google account picker.
+  static const String googleSignInCancelled = 'google-sign-in-cancelled';
+
+  /// Google sign-in failed for another reason (configuration, no UI, ...).
+  static const String googleSignInFailed = 'google-sign-in-failed';
+
+  /// The action needs a signed-in user and there is none.
+  static const String notSignedIn = 'not-signed-in';
+
+  /// The action needs a verified email.
+  static const String emailNotVerified = 'email-not-verified';
+
+  /// There is no Google credential waiting to be linked.
+  static const String noPendingCredential = 'no-pending-credential';
+}

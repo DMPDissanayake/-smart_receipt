@@ -45,6 +45,26 @@ void main() {
     });
   });
 
+  test('value classes compare by value', () {
+    // Built at runtime: const instances are identical and skip ==.
+    final a = 'a';
+    expect(PasswordReauthentication(a), PasswordReauthentication('a'));
+    expect(PasswordReauthentication(a), isNot(PasswordReauthentication('b')));
+    expect(GoogleReauthentication().props, isEmpty);
+    expect(
+      EmailPasswordParams(email: a, password: 'b'),
+      EmailPasswordParams(email: 'a', password: 'b'),
+    );
+    expect(
+      SignUpParams(displayName: 'n', email: a, password: 'b'),
+      SignUpParams(displayName: 'n', email: 'a', password: 'b'),
+    );
+    final copy = unverifiedUser.copyWith(displayName: 'X', emailVerified: true);
+    expect(copy.displayName, 'X');
+    expect(copy.isVerified, isTrue);
+    expect(unverifiedUser.copyWith(), unverifiedUser);
+  });
+
   group('AuthFailure', () {
     test('every reason has a code and a safe default message', () {
       for (final reason in AuthFailureReason.values) {

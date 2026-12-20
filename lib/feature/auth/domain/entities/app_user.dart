@@ -26,6 +26,15 @@ class AppUser extends Equatable {
     this.providerIds = const [],
   });
 
+  AppUser copyWith({String? displayName, bool? emailVerified}) => AppUser(
+    uid: uid,
+    email: email,
+    displayName: displayName ?? this.displayName,
+    photoUrl: photoUrl,
+    emailVerified: emailVerified ?? this.emailVerified,
+    providerIds: providerIds,
+  );
+
   bool get hasGoogle => providerIds.contains(AuthProviderIds.google);
   bool get hasPassword => providerIds.contains(AuthProviderIds.password);
 

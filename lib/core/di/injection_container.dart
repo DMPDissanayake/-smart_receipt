@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:smart_receipt/core/config/env_config.dart';
+import 'package:smart_receipt/core/di/modules/auth_module.dart';
 import 'package:smart_receipt/core/di/modules/smart_receipt_module.dart';
 import 'package:smart_receipt/core/logging/app_logger.dart';
 import 'package:smart_receipt/core/logging/crash_reporter.dart';
@@ -15,5 +16,6 @@ Future<void> setupDependencies({required AppLogger logger}) async {
   sl.registerLazySingleton<EnvConfig>(DotenvEnvConfig.new);
 
   // Features
+  registerAuthModule(sl);
   registerSmartReceiptModule(sl);
 }

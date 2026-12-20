@@ -88,4 +88,64 @@ void main() {
     const failure = ValidationFailure(userMessage: 'bad');
     expect(mapErrorToFailure(failure), same(failure));
   });
+
+  group('AuthException codes', () {
+    const cases = <String, AuthFailureReason>{
+      'invalid-credential': AuthFailureReason.invalidCredentials,
+      'invalid-login-credentials': AuthFailureReason.invalidCredentials,
+      'wrong-password': AuthFailureReason.invalidCredentials,
+      'invalid-email': AuthFailureReason.invalidCredentials,
+      'user-mismatch': AuthFailureReason.invalidCredentials,
+      'user-not-found': AuthFailureReason.userNotFound,
+      'email-already-in-use': AuthFailureReason.emailAlreadyInUse,
+      'credential-already-in-use': AuthFailureReason.emailAlreadyInUse,
+      'weak-password': AuthFailureReason.weakPassword,
+      'user-disabled': AuthFailureReason.userDisabled,
+      'too-many-requests': AuthFailureReason.tooManyRequests,
+      'requires-recent-login': AuthFailureReason.requiresRecentLogin,
+      'account-exists-with-different-credential':
+          AuthFailureReason.accountExistsWithDifferentCredential,
+      AuthException.googleSignInCancelled:
+          AuthFailureReason.googleSignInCancelled,
+      AuthException.emailNotVerified: AuthFailureReason.emailNotVerified,
+      AuthException.notSignedIn: AuthFailureReason.notSignedIn,
+      'no-current-user': AuthFailureReason.notSignedIn,
+      'user-token-expired': AuthFailureReason.notSignedIn,
+      'permission-denied': AuthFailureReason.notSignedIn,
+      'unauthenticated': AuthFailureReason.notSignedIn,
+      'operation-not-allowed': AuthFailureReason.signInFailed,
+      'provider-already-linked': AuthFailureReason.signInFailed,
+      AuthException.googleSignInFailed: AuthFailureReason.signInFailed,
+      AuthException.noPendingCredential: AuthFailureReason.signInFailed,
+    };
+
+    cases.forEach((code, reason) {
+      test('$code -> ${reason.name}', () {
+        final failure = mapErrorToFailure(
+          AuthException(code, email: 'a@b.co', cause: 'raw'),
+        );
+        expect(failure, isA<AuthFailure>());
+        failure as AuthFailure;
+        expect(failure.reason, reason);
+        expect(failure.email, 'a@b.co');
+        expect(failure.technicalMessage, contains(code));
+        expect(failure.userMessage, isNot(contains('raw')));
+      });
+    });
+
+    test('network-request-failed -> NetworkFailure', () {
+      expectMaps(const AuthException('network-request-failed'), NetworkFailure);
+    });
+
+    test('an unknown code -> UnknownFailure', () {
+      expectMaps(const AuthException('internal-error'), UnknownFailure);
+    });
+
+    test('toString keeps the message and cause for logs', () {
+      expect(
+        const AuthException('x', message: 'msg', cause: 'why').toString(),
+        'AuthException: msg (why)',
+      );
+    });
+  });
 }
