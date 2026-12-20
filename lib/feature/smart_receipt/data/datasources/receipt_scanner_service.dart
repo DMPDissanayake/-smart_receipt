@@ -1,8 +1,7 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/receipt_parser.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entity/resep_item.dart';
-import 'package:smart_receipt/utils/app_categories.dart';
 import 'package:smart_receipt/utils/app_constants.dart';
 
 class ReceiptScannerService {
@@ -54,36 +53,9 @@ class ReceiptScannerService {
       Content.multi([TextPart(prompt), DataPart('image/jpeg', imageBytes)]),
     ]);
 
-    final String? responseText = response.text;
-    if (responseText == null || responseText.isEmpty) {
-      throw Exception("AI received an empty response.");
-    }
-
     try {
-      final Map<String, dynamic> parsedData = jsonDecode(responseText);
-
-      final String title = parsedData['merchant_name'] ?? 'Unknown Merchant';
-      final double price =
-          (parsedData['total_amount'] as num?)?.toDouble() ?? 0.0;
-
-      DateTime detectedDate = DateTime.now();
-      if (parsedData['date'] != null &&
-          parsedData['date'].toString().isNotEmpty) {
-        detectedDate =
-            DateTime.tryParse(parsedData['date'].toString()) ?? DateTime.now();
-      }
-
-      final matchedCategory = AppCategories.matchExpenseCategory(
-        parsedData['category']?.toString(),
-      );
-
-      return ResepItem(
-        title: title,
-        price: price,
-        category: matchedCategory,
-        dateTime: detectedDate,
-      );
-    } catch (e) {
+      return parseReceiptJson(response.text);
+    } on ReceiptParseException {
       throw Exception(
         "Failed to parse receipt data. Please try again with a clearer image.",
       );
@@ -128,36 +100,9 @@ class ReceiptScannerService {
       Content.multi([TextPart(prompt), TextPart('Transcribed Text: $text')]),
     ]);
 
-    final String? responseText = response.text;
-    if (responseText == null || responseText.isEmpty) {
-      throw Exception("AI received an empty response.");
-    }
-
     try {
-      final Map<String, dynamic> parsedData = jsonDecode(responseText);
-
-      final String title = parsedData['merchant_name'] ?? 'Unknown Merchant';
-      final double price =
-          (parsedData['total_amount'] as num?)?.toDouble() ?? 0.0;
-
-      DateTime detectedDate = DateTime.now();
-      if (parsedData['date'] != null &&
-          parsedData['date'].toString().isNotEmpty) {
-        detectedDate =
-            DateTime.tryParse(parsedData['date'].toString()) ?? DateTime.now();
-      }
-
-      final matchedCategory = AppCategories.matchExpenseCategory(
-        parsedData['category']?.toString(),
-      );
-
-      return ResepItem(
-        title: title,
-        price: price,
-        category: matchedCategory,
-        dateTime: detectedDate,
-      );
-    } catch (e) {
+      return parseReceiptJson(response.text);
+    } on ReceiptParseException {
       throw Exception("Failed to parse receipt data from voice note.");
     }
   }
