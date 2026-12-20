@@ -1,31 +1,41 @@
-import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_receipt/app/smart_resept.dart';
 import 'package:smart_receipt/core/di/injection_container.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 import 'package:smart_receipt/core/di/modules/smart_receipt_module.dart';
+import 'package:smart_receipt/core/error/failures.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_repository.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/settings_repository.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/views/home_view.dart';
 
+import 'helpers/app_harness.dart';
 import 'helpers/fakes.dart';
-import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 
-/// Loads the app's real Poppins font so text is measured as on a device
-/// (the test default font draws every glyph as a full square).
-Future<void> loadPoppins() async {
-  final loader = FontLoader('Poppins');
-  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    loader.addFont(rootBundle.load('fonts/Poppins-$weight.ttf'));
-  }
-  await loader.load();
-}
+/// The app's shared [ReceiptBloc], read from the home screen.
+ReceiptBloc homeBloc(WidgetTester tester) =>
+    tester.element(find.byType(HomeView)).read<ReceiptBloc>();
+
+ResepItem uber({int? id}) => ResepItem(
+  id: id,
+  title: 'Uber',
+  price: 900,
+  category: AppCategories.otherExpense,
+  dateTime: DateTime.now(),
+);
 
 void main() {
+  late FakeReceiptRepository repository;
+
   setUpAll(loadPoppins);
 
   setUp(() async {
     await sl.reset();
-    final repository = FakeReceiptRepository([
+    repository = FakeReceiptRepository([
       ResepItem(
         id: 1,
         title: 'Keells Super',
@@ -44,10 +54,7 @@ void main() {
   testWidgets('app starts on the home screen and shows saved receipts', (
     tester,
   ) async {
-    // The app's design size (ScreenUtil designSize 375 x 812).
-    tester.view.physicalSize = const Size(375, 812) * 3;
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
+    usePhoneSize(tester);
 
     await tester.pumpWidget(const SmartResept());
     await tester.pumpAndSettle();
@@ -58,5 +65,63 @@ void main() {
     expect(find.text('Recent Transactions (1)'), findsOneWidget);
     expect(find.text('Keells Super'), findsOneWidget);
     expect(find.text('Hello, DMP Dissnayake'), findsOneWidget);
+  });
+
+  testWidgets('a failed load shows the ErrorView, and Retry reloads', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    repository.failure = const DatabaseFailure(technicalMessage: 'disk');
+
+    await tester.pumpWidget(const SmartResept());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Storage problem'), findsOneWidget);
+    expect(find.textContaining('disk'), findsNothing);
+
+    repository.failure = null;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Storage problem'), findsNothing);
+    expect(find.text('Keells Super'), findsOneWidget);
+  });
+
+  testWidgets('home does not trigger extra loads after a write', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(const SmartResept());
+    await tester.pumpAndSettle();
+    // Initial load: LoadReceiptsEvent + LoadHomeSummaryEvent.
+    expect(repository.getAllCalls, 2);
+
+    homeBloc(tester).add(AddReceiptEvent(uber(id: 2)));
+    await tester.pumpAndSettle();
+
+    // The write reloads once for the list and once for the summary. Before
+    // the fix, HomeView dispatched more loads on top of these.
+    expect(repository.getAllCalls, 4);
+    expect(find.text('Recent Transactions (2)'), findsOneWidget);
+  });
+
+  testWidgets('a failed write shows one snackbar with the safe message', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(const SmartResept());
+    await tester.pumpAndSettle();
+
+    repository.failure = const DatabaseFailure(technicalMessage: 'secret');
+    homeBloc(tester).add(AddReceiptEvent(uber()));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      find.textContaining('Something went wrong while saving'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('secret'), findsNothing);
   });
 }

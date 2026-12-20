@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:isar/isar.dart';
 import 'package:smart_receipt/core/error/exceptions.dart';
 import 'package:smart_receipt/core/error/failures.dart';
+import 'package:smart_receipt/core/network/connectivity_checker.dart';
 import 'package:smart_receipt/core/result/result.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_image_picker_data_source.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_local_data_source.dart';
@@ -73,6 +74,12 @@ class FakeRemote implements ReceiptRemoteDataSource {
   @override
   Future<ResepItem> parseText(String text) async =>
       error == null ? item(id: 2) : throw error!;
+}
+
+class FakeConnectivity implements ConnectivityChecker {
+  bool online = true;
+  @override
+  Future<bool> get hasConnection async => online;
 }
 
 class FakeImagePicker extends ImagePicker {
@@ -167,14 +174,14 @@ void main() {
 
   group('ReceiptAiRepositoryImpl', () {
     test('returns the parsed receipt', () async {
-      final repo = ReceiptAiRepositoryImpl(FakeRemote());
+      final repo = ReceiptAiRepositoryImpl(FakeRemote(), FakeConnectivity());
       expect((await repo.scanImage('/a.jpg')).getOrNull()?.id, 1);
       expect((await repo.parseText('x')).getOrNull()?.id, 2);
     });
 
     test('maps timeouts, AI and parse errors to failures', () async {
       final remote = FakeRemote();
-      final repo = ReceiptAiRepositoryImpl(remote);
+      final repo = ReceiptAiRepositoryImpl(remote, FakeConnectivity());
       remote.error = const AppTimeoutException('slow');
       expect(
         (await repo.scanImage('/a.jpg')).failureOrNull(),
@@ -185,6 +192,18 @@ void main() {
       remote.error = const ParseException('bad');
       expect((await repo.parseText('x')).failureOrNull(), isA<ParseFailure>());
     });
+  });
+
+  test('offline: AI calls fail fast with NetworkFailure', () async {
+    final remote = FakeRemote();
+    final repo = ReceiptAiRepositoryImpl(
+      remote,
+      FakeConnectivity()..online = false,
+    );
+    final failure = (await repo.scanImage('/a.jpg')).failureOrNull();
+    expect(failure, isA<NetworkFailure>());
+    expect(failure!.userMessage, contains('No internet connection'));
+    expect((await repo.parseText('x')).failureOrNull(), isA<NetworkFailure>());
   });
 
   group('ReceiptImageRepositoryImpl + ImagePickerDataSource', () {

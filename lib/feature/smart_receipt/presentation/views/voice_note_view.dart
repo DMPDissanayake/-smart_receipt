@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:smart_receipt/core/di/injection_container.dart';
+import 'package:smart_receipt/core/error/failures.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
@@ -13,6 +14,7 @@ import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_st
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/ai_analyzing_indicator.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/voice_note_panels.dart';
+import 'package:smart_receipt/shared/error/error_snackbar.dart';
 import 'package:smart_receipt/shared/widgets/receipt_app_bar.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -28,6 +30,15 @@ class VoiceNoteView extends StatelessWidget {
     );
   }
 }
+
+/// Shown when the microphone or speech permission is denied, or the device
+/// has no speech recognizer.
+const PermissionFailure speechUnavailable = PermissionFailure(
+  code: 'speech_unavailable',
+  userMessage:
+      'Speech recognition is not available. Check microphone and speech '
+      'permissions.',
+);
 
 class _VoiceNoteBody extends StatefulWidget {
   const _VoiceNoteBody();
@@ -57,14 +68,7 @@ class _VoiceNoteBodyState extends State<_VoiceNoteBody> {
   Future<void> _startListening() async {
     if (!_speechEnabled) {
       // Permission denied or no speech recognizer on this device.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Speech recognition is not available. Check microphone and speech permissions.',
-          ),
-          backgroundColor: AppColors.initColors().errorColor,
-        ),
-      );
+      showFailureSnackBar(ScaffoldMessenger.of(context), speechUnavailable);
       return;
     }
     await _speechToText.listen(onResult: _onSpeechResult);
@@ -106,11 +110,11 @@ class _VoiceNoteBodyState extends State<_VoiceNoteBody> {
     if (state is CaptureSucceeded) {
       _showResultBottomSheet(state.item);
     } else if (state is CaptureFailed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(state.failure.userMessage),
-          backgroundColor: AppColors.initColors().errorColor,
-        ),
+      final bloc = context.read<ReceiptCaptureBloc>();
+      showFailureSnackBar(
+        ScaffoldMessenger.of(context),
+        state.failure,
+        onRetry: () => bloc.add(state.retry),
       );
     }
   }
@@ -126,8 +130,8 @@ class _VoiceNoteBodyState extends State<_VoiceNoteBody> {
             BlocListener<ReceiptBloc, ReceiptState>(
               listener: (context, state) {
                 if (state is ReceiptOperationState && state.isSuccess) {
-                  Navigator.pop(context); // the result sheet
-                  Navigator.pop(context); // this screen
+                  // Saved: close any open sheet and this screen, back to home.
+                  Navigator.of(context).popUntil((route) => route.isFirst);
                 }
               },
             ),

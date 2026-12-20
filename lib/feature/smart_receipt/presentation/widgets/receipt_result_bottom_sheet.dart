@@ -4,6 +4,8 @@ import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/category_style.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/category.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_detail_tile.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/result_sheet_header.dart';
 import 'package:smart_receipt/shared/widgets/app_button.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_receipt/shared/widgets/app_button_outline.dart';
@@ -71,99 +73,16 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag Handle
-          SizedBox(height: 12.h),
-          Container(
-            width: 40.w,
-            height: 6.h,
-            decoration: BoxDecoration(
-              color: AppColors.initColors().greyColor01,
-              borderRadius: BorderRadius.circular(10.r),
-            ),
-          ),
-
-          SizedBox(height: 4.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.initColors().errorColor.withValues(
-                      alpha: 0.3,
-                    ),
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(1.h),
-                    child: Icon(
-                      Icons.close,
-                      color: AppColors.initColors().errorColor,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 16.h),
-          // Header Status
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                _isEditing && widget.item.title.isEmpty
-                    ? "Add New Expense"
-                    : "ML OCR Detection",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppDimensions.kFontSize16,
-                  height: AppDimensions.kLineHeight22(16),
-                  letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-                  color: AppColors.initColors().blackTextColor,
-                ),
-              ),
-              if (widget.item.title.isNotEmpty)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.initColors().greenColor.withValues(
-                      alpha: 0.4,
-                    ),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.check_circle_rounded,
-                        size: 14.sp,
-                        color: AppColors.initColors().greenColor,
-                      ),
-                      SizedBox(width: 4.w),
-                      Text(
-                        "CONFIRMED",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: AppDimensions.kFontSize12,
-                          height: AppDimensions.kLineHeight22(12),
-                          letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-                          color: AppColors.initColors().greenColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+          ResultSheetHeader(
+            title: _isEditing && widget.item.title.isEmpty
+                ? "Add New Expense"
+                : "ML OCR Detection",
+            showConfirmedBadge: widget.item.title.isNotEmpty,
           ),
           SizedBox(height: 20.h),
 
           // Title
-          _buildDetailTile(
+          ReceiptDetailTile(
             iconColor: widget.item.category.color,
             icon: Icons.storefront_rounded,
             label: "MERCHANT",
@@ -192,7 +111,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
           SizedBox(height: 10.h),
 
           // Price Field
-          _buildDetailTile(
+          ReceiptDetailTile(
             iconColor: widget.item.category.color,
             icon: Icons.attach_money,
             label: "TOTAL PRICE",
@@ -222,7 +141,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
           SizedBox(height: 10.h),
 
           // Category Display
-          _buildDetailTile(
+          ReceiptDetailTile(
             icon: _selectedCategory.icon,
             iconColor: _selectedCategory.color,
             label: "CATEGORY",
@@ -240,7 +159,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
           SizedBox(height: 10.h),
 
           // Date Display
-          _buildDetailTile(
+          ReceiptDetailTile(
             iconColor: widget
                 .item
                 .category
@@ -316,47 +235,6 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
             ],
           ),
           SizedBox(height: 24.h),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailTile({
-    required IconData icon,
-    Color? iconColor,
-    required String label,
-    required Widget child,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: AppColors.initColors().greyColor01.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            size: 20.h,
-            color:
-                iconColor ??
-                AppColors.initColors().nonChangeBlack.withValues(alpha: 0.4),
-          ),
-          SizedBox(width: 12.w),
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: AppDimensions.kFontSize12,
-              height: AppDimensions.kLineHeight22(12),
-              letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-              color: AppColors.initColors().nonChangeBlack.withValues(
-                alpha: 0.4,
-              ),
-            ),
-          ),
-          const Spacer(),
-          child,
         ],
       ),
     );

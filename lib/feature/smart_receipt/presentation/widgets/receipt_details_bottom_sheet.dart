@@ -8,6 +8,7 @@ import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.d
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_event.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_state.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_detail_row.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/shared/widgets/confirmation_dialog.dart';
 import 'package:smart_receipt/utils/app_dimensions.dart';
@@ -69,21 +70,11 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
   Widget build(BuildContext context) {
     return BlocListener<ReceiptBloc, ReceiptState>(
       bloc: _bloc,
-      listener: (context, state) {
-        if (state is ReceiptOperationState && state.isSuccess) {
-          if (context.mounted) {
-            _bloc.add(const LoadHomeSummaryEvent());
-            Navigator.of(context).pop();
-          }
-        } else if (state is ReceiptError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.failure.userMessage),
-              backgroundColor: AppColors.initColors().errorColor,
-            ),
-          );
-        }
-      },
+      // Only successes are handled here: the bloc reloads receipts and the
+      // summary itself, and the app root shows failures.
+      listenWhen: (_, state) =>
+          state is ReceiptOperationState && state.isSuccess,
+      listener: (context, state) => Navigator.of(context).pop(),
       child: Container(
         padding: EdgeInsets.all(12.w),
         decoration: BoxDecoration(
@@ -215,21 +206,30 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
                       ],
                     ),
                     SizedBox(height: 8.w),
-                    _rowSection(Icons.storefront_rounded, widget.item.title),
-                    SizedBox(height: 8.w),
-                    _rowSection(
-                      Icons.attach_money,
-                      'LKR ${widget.item.price.toStringAsFixed(2)}',
+                    ReceiptDetailRow(
+                      color: widget.item.category.color,
+                      icon: Icons.storefront_rounded,
+                      title: widget.item.title,
                     ),
                     SizedBox(height: 8.w),
-                    _rowSection(
-                      widget.item.category.icon,
-                      widget.item.category.name,
+                    ReceiptDetailRow(
+                      color: widget.item.category.color,
+                      icon: Icons.attach_money,
+                      title: 'LKR ${widget.item.price.toStringAsFixed(2)}',
                     ),
                     SizedBox(height: 8.w),
-                    _rowSection(
-                      Icons.calendar_today_rounded,
-                      DateFormat('E, d MMM').format(widget.item.dateTime),
+                    ReceiptDetailRow(
+                      color: widget.item.category.color,
+                      icon: widget.item.category.icon,
+                      title: widget.item.category.name,
+                    ),
+                    SizedBox(height: 8.w),
+                    ReceiptDetailRow(
+                      color: widget.item.category.color,
+                      icon: Icons.calendar_today_rounded,
+                      title: DateFormat(
+                        'E, d MMM',
+                      ).format(widget.item.dateTime),
                     ),
                     SizedBox(height: 16.w),
                   ],
@@ -238,34 +238,6 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _rowSection(IconData icon, String title) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: AppColors.initColors().nonChangeWhite,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 20.h, color: widget.item.category.color),
-          SizedBox(width: 12.w),
-          Text(
-            title,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: AppDimensions.kFontSize12,
-              height: AppDimensions.kLineHeight22(12),
-              letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-              color: AppColors.initColors().nonChangeBlack.withValues(
-                alpha: 0.4,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

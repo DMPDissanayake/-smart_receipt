@@ -13,6 +13,7 @@ import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_ev
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_state.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/ai_analyzing_indicator.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
+import 'package:smart_receipt/shared/error/error_snackbar.dart';
 import 'package:smart_receipt/shared/widgets/app_button.dart';
 import 'package:smart_receipt/shared/widgets/app_button_outline.dart';
 import 'package:smart_receipt/shared/widgets/receipt_app_bar.dart';
@@ -50,11 +51,11 @@ class _ScanReceiptBody extends StatelessWidget {
   }
 
   void _showFailure(BuildContext context, CaptureFailed state) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(state.failure.userMessage),
-        backgroundColor: AppColors.initColors().errorColor,
-      ),
+    final bloc = context.read<ReceiptCaptureBloc>();
+    showFailureSnackBar(
+      ScaffoldMessenger.of(context),
+      state.failure,
+      onRetry: () => bloc.add(state.retry),
     );
   }
 
@@ -68,8 +69,8 @@ class _ScanReceiptBody extends StatelessWidget {
           BlocListener<ReceiptBloc, ReceiptState>(
             listener: (context, state) {
               if (state is ReceiptOperationState && state.isSuccess) {
-                Navigator.pop(context); // the result sheet
-                Navigator.pop(context); // this screen
+                // Saved: close any open sheet and this screen, back to home.
+                Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },
           ),

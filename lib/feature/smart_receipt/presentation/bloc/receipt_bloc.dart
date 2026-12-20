@@ -94,7 +94,8 @@ class ReceiptBloc extends Bloc<ReceiptEvent, ReceiptState> {
     await _emitSummary(emit);
   }
 
-  /// Runs an add, update or delete, reports the outcome, then reloads.
+  /// Runs an add, update or delete, reports the outcome, then reloads the
+  /// receipts and the summary, so screens never need to ask again.
   Future<void> _write(
     Emitter<ReceiptState> emit,
     Future<Result<void>> operation,
@@ -111,7 +112,10 @@ class ReceiptBloc extends Bloc<ReceiptEvent, ReceiptState> {
         return false;
       },
     );
-    if (succeeded) await _emitReceipts(emit);
+    if (succeeded) {
+      await _emitReceipts(emit);
+      await _emitSummary(emit);
+    }
   }
 
   Future<void> _emitReceipts(Emitter<ReceiptState> emit) async {

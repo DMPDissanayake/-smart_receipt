@@ -77,15 +77,27 @@ void main() {
     );
   });
 
-  test('AddReceiptEvent reports success and reloads', () async {
+  test('AddReceiptEvent reports success, then reloads receipts and summary '
+      'without a loading state', () async {
     bloc.add(AddReceiptEvent(item(2)));
     await expectLater(
       bloc.stream,
       emitsInOrder([
         const ReceiptOperationState.success('Receipt added successfully!'),
         ReceiptLoaded([item(1), item(2)]),
+        isA<HomeSummaryLoaded>().having(
+          (s) => s.summary.totalSpentThisMonth,
+          'total',
+          200,
+        ),
       ]),
     );
+  });
+
+  test('one write reads the receipts exactly twice (list + summary)', () async {
+    bloc.add(AddReceiptEvent(item(2)));
+    await bloc.stream.firstWhere((s) => s is HomeSummaryLoaded);
+    expect(repo.getAllCalls, 2);
   });
 
   test('a failed write emits the Failure and does not reload', () async {
@@ -106,6 +118,7 @@ void main() {
       emitsInOrder([
         const ReceiptOperationState.success('Receipt updated successfully!'),
         ReceiptLoaded([item(1, price: 5)]),
+        isA<HomeSummaryLoaded>(),
       ]),
     );
     bloc.add(const DeleteReceiptEvent(1));
@@ -114,6 +127,7 @@ void main() {
       emitsInOrder([
         const ReceiptOperationState.success('Receipt deleted successfully!'),
         const ReceiptLoaded([]),
+        isA<HomeSummaryLoaded>(),
       ]),
     );
   });

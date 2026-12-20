@@ -1,4 +1,5 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:smart_receipt/core/logging/app_logger.dart';
 
 /// Build-time configuration. Read through this interface so the source
 /// (a bundled .env today, a backend later) can change in one place.
@@ -14,7 +15,20 @@ class DotenvEnvConfig implements EnvConfig {
   const DotenvEnvConfig();
 
   /// Loads `.env`. Call once at startup, before reading any value.
-  static Future<void> load() => dotenv.load(fileName: '.env');
+  ///
+  /// A missing or unreadable file is logged, not fatal: the app still starts
+  /// and AI features report that the service is not configured.
+  static Future<void> load(AppLogger logger) async {
+    try {
+      await dotenv.load(fileName: '.env');
+    } on Object catch (error, stackTrace) {
+      logger.warning(
+        'Could not load .env; AI features are disabled',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 
   @override
   String? get geminiApiKey {

@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:smart_receipt/core/config/env_config.dart';
+import 'package:smart_receipt/core/network/connectivity_checker.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_image_picker_data_source.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_local_data_source.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/settings_local_data_source.dart';
@@ -45,6 +46,7 @@ void registerSmartReceiptData(GetIt sl) {
   sl.registerLazySingleton<ReceiptImagePickerDataSource>(
     ImagePickerDataSource.new,
   );
+  sl.registerLazySingleton<ConnectivityChecker>(DnsConnectivityChecker.new);
   sl.registerLazySingleton<AiClient>(() => GeminiAiClient(sl<EnvConfig>()));
   sl.registerLazySingleton<ReceiptRemoteDataSource>(
     () => ReceiptRemoteDataSourceImpl(sl()),
@@ -52,16 +54,16 @@ void registerSmartReceiptData(GetIt sl) {
 
   // Repositories
   sl.registerLazySingleton<ReceiptRepository>(
-    () => ReceiptRepositoryImpl(sl()),
+    () => ReceiptRepositoryImpl(sl(), logger: sl()),
   );
   sl.registerLazySingleton<ReceiptAiRepository>(
-    () => ReceiptAiRepositoryImpl(sl()),
+    () => ReceiptAiRepositoryImpl(sl(), sl(), logger: sl()),
   );
   sl.registerLazySingleton<ReceiptImageRepository>(
-    () => ReceiptImageRepositoryImpl(sl()),
+    () => ReceiptImageRepositoryImpl(sl(), logger: sl()),
   );
   sl.registerLazySingleton<SettingsRepository>(
-    () => SettingsRepositoryImpl(sl()),
+    () => SettingsRepositoryImpl(sl(), logger: sl()),
   );
 }
 

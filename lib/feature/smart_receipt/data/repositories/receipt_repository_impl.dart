@@ -1,5 +1,6 @@
 import 'package:isar/isar.dart';
 import 'package:smart_receipt/core/error/repository_guard.dart';
+import 'package:smart_receipt/core/logging/app_logger.dart';
 import 'package:smart_receipt/core/result/result.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_local_data_source.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/mappers/receipt_mapper.dart';
@@ -8,7 +9,10 @@ import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_
 
 class ReceiptRepositoryImpl with RepositoryGuard implements ReceiptRepository {
   final ReceiptLocalDataSource _local;
-  ReceiptRepositoryImpl(this._local);
+  @override
+  final AppLogger logger;
+
+  ReceiptRepositoryImpl(this._local, {this.logger = const AppLogger()});
 
   @override
   Future<Result<void>> addReceipt(ResepItem receipt) => guard(() {
