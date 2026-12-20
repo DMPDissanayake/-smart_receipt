@@ -1,4 +1,5 @@
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/category.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/category_matcher.dart';
 
 /// The built-in categories. Pure Dart, so the AI prompts, the matcher and the
 /// UI all read the same single list.
@@ -114,19 +115,30 @@ class AppCategories {
     return null;
   }
 
+  /// Extra single words the AI or the user may use for a category.
+  static const Map<String, Set<String>> expenseAliases = {
+    'Groceries / Supermarket': {'grocery', 'supermarket'},
+    'Dining & Food': {'restaurant', 'restaurants', 'dining out', 'meal'},
+    'Transportation & Fuel': {'transport', 'petrol', 'taxi'},
+    'Bills & Utilities': {'bill', 'utility'},
+    'Shopping & Clothing': {'clothes', 'apparel'},
+    'Entertainment & Leisure': {'movies', 'fun'},
+    'Health & Medical': {'healthcare', 'pharmacy', 'medicine'},
+    'Travel & Holidays': {'holiday', 'vacation'},
+    'Other Expense': {'other', 'misc', 'miscellaneous', 'expense'},
+  };
+
+  static const CategoryMatcher _expenseMatcher = CategoryMatcher(
+    categories: expenseCategories,
+    fallback: otherExpense,
+    aliases: expenseAliases,
+  );
+
   /// Matches a category name (e.g. from the AI) to an expense category.
   ///
-  /// Matching is exact after trimming, collapsing whitespace and ignoring
-  /// case. Anything else, including null or empty input, is [otherExpense].
-  static Category matchExpenseCategory(String? name) {
-    final wanted = _normalize(name);
-    if (wanted.isEmpty) return otherExpense;
-    for (final category in expenseCategories) {
-      if (_normalize(category.name) == wanted) return category;
-    }
-    return otherExpense;
-  }
-
-  static String _normalize(String? value) =>
-      (value ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  /// Tolerates case, spacing, quotes, trailing punctuation, "and" for "&",
+  /// reordered parts and common single-word aliases (see [CategoryMatcher]).
+  /// Anything else, including null or empty input, is [otherExpense].
+  static Category matchExpenseCategory(String? name) =>
+      _expenseMatcher.match(name);
 }

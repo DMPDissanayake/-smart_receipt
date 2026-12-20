@@ -24,8 +24,10 @@ void main() {
       );
     });
 
+    // "Food" and "Travel" used to fall back here; they are aliases now
+    // (see the probe samples below), so this uses truly unknown names.
     test('falls back to Other Expense, not Travel & Holidays', () {
-      for (final input in [null, '', 'Pet supplies', 'Food', 'Travel']) {
+      for (final input in [null, '', '   ', 'Pet supplies', 'Charity', '???']) {
         expect(
           AppCategories.matchExpenseCategory(input),
           AppCategories.otherExpense,
@@ -48,6 +50,103 @@ void main() {
       expect(AppCategories.byName('Dining & Food')?.iconKey, 'dining');
       expect(AppCategories.byName('dining & food'), isNull);
       expect(AppCategories.byName(null), isNull);
+    });
+  });
+
+  group('probe samples from the analysis report', () {
+    // The 22 sample AI outputs from the report's category probe. Before this
+    // change, 13 returned Other Expense; only "Other" should.
+    const expected = {
+      'Groceries / Supermarket': 'Groceries / Supermarket',
+      'Groceries/Supermarket': 'Groceries / Supermarket',
+      'Groceries': 'Groceries / Supermarket',
+      'Dining & Food': 'Dining & Food',
+      'Dining and Food': 'Dining & Food',
+      'Food & Dining': 'Dining & Food',
+      'transportation & fuel': 'Transportation & Fuel',
+      'Transportation and Fuel': 'Transportation & Fuel',
+      'Fuel': 'Transportation & Fuel',
+      'Bills & Utilities': 'Bills & Utilities',
+      'Utilities': 'Bills & Utilities',
+      'Shopping & Clothing': 'Shopping & Clothing',
+      'Shopping': 'Shopping & Clothing',
+      'Entertainment & Leisure': 'Entertainment & Leisure',
+      'Health & Medical': 'Health & Medical',
+      'Medical': 'Health & Medical',
+      'Travel & Holidays': 'Travel & Holidays',
+      'Travel': 'Travel & Holidays',
+      'Other Expense': 'Other Expense',
+      'Other': 'Other Expense',
+      '"Dining & Food"': 'Dining & Food',
+      'Dining & Food.': 'Dining & Food',
+    };
+
+    test('there are 22 samples', () => expect(expected, hasLength(22)));
+
+    expected.forEach((input, category) {
+      test('"$input" -> $category', () {
+        expect(AppCategories.matchExpenseCategory(input).name, category);
+      });
+    });
+  });
+
+  group('normalization and aliases', () {
+    test('curly quotes, extra punctuation and spacing are ignored', () {
+      for (final input in [
+        '\u201CBills & Utilities\u201D',
+        "'Health & Medical'!",
+        '  shopping   AND clothing ;',
+        'Groceries  /  Supermarket',
+      ]) {
+        expect(
+          AppCategories.matchExpenseCategory(input),
+          isNot(AppCategories.otherExpense),
+          reason: input,
+        );
+      }
+    });
+
+    test('reversed parts match', () {
+      expect(
+        AppCategories.matchExpenseCategory('Holidays & Travel').name,
+        'Travel & Holidays',
+      );
+      expect(
+        AppCategories.matchExpenseCategory('Supermarket / Groceries').name,
+        'Groceries / Supermarket',
+      );
+    });
+
+    test('extra aliases match', () {
+      expect(
+        AppCategories.matchExpenseCategory('Pharmacy').name,
+        'Health & Medical',
+      );
+      expect(
+        AppCategories.matchExpenseCategory('Restaurant').name,
+        'Dining & Food',
+      );
+      expect(
+        AppCategories.matchExpenseCategory('Petrol').name,
+        'Transportation & Fuel',
+      );
+    });
+
+    test('parts that point to different categories fall back', () {
+      expect(
+        AppCategories.matchExpenseCategory('Food & Fuel'),
+        AppCategories.otherExpense,
+      );
+      expect(
+        AppCategories.matchExpenseCategory('Groceries & Pets'),
+        AppCategories.otherExpense,
+      );
+    });
+
+    test('every alias belongs to an existing expense category', () {
+      for (final name in AppCategories.expenseAliases.keys) {
+        expect(AppCategories.expenseCategoryNames, contains(name));
+      }
     });
   });
 }

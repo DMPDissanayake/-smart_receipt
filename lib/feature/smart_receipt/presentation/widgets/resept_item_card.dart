@@ -68,69 +68,80 @@ class ResepItemCard extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 8.w),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    resepItem.title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppDimensions.kFontSize12,
-                      height: AppDimensions.kLineHeight22(12),
-                      letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-                      color: AppColors.initColors().blackTextColor,
+              // Takes the space left by the icon and the price, so long
+              // merchant names are cut with an ellipsis instead of
+              // overflowing the row.
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      resepItem.title,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppDimensions.kFontSize12,
+                        height: AppDimensions.kLineHeight22(12),
+                        letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
+                        color: AppColors.initColors().blackTextColor,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 10.h),
-                  Row(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: resepItem.category.color.withValues(
-                            alpha: 0.3,
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: resepItem.category.color.withValues(
+                              alpha: 0.3,
+                            ),
+                            borderRadius: BorderRadius.circular(12.r),
                           ),
-                          borderRadius: BorderRadius.circular(12.r),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 8.h,
+                            ),
+                            child: Text(
+                              getShortCategoryName(resepItem.category.name),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: AppDimensions.kFontSize10,
+                                height: AppDimensions.kLineHeight22(10),
+                                letterSpacing: AppDimensions.kLetterSpacing14(
+                                  -2.5,
+                                ),
+                                color: resepItem.category.color,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 8.h,
-                          ),
+                        SizedBox(width: 6.w),
+                        Flexible(
                           child: Text(
-                            getShortCategoryName(resepItem.category.name),
+                            DateFormat('E, d MMM').format(resepItem.dateTime),
+                            maxLines: 1,
                             style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: AppDimensions.kFontSize10,
-                              height: AppDimensions.kLineHeight22(10),
+                              fontWeight: FontWeight.w500,
+                              fontSize: AppDimensions.kFontSize12,
+                              height: AppDimensions.kLineHeight22(12),
                               letterSpacing: AppDimensions.kLetterSpacing14(
                                 -2.5,
                               ),
-                              color: resepItem.category.color,
+                              color: AppColors.initColors().blackTextColor
+                                  .withValues(alpha: 0.4),
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
-                      SizedBox(width: 6.w),
-                      Text(
-                        DateFormat('E, d MMM').format(resepItem.dateTime),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: AppDimensions.kFontSize12,
-                          height: AppDimensions.kLineHeight22(12),
-                          letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-                          color: AppColors.initColors().blackTextColor
-                              .withValues(alpha: 0.4),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              Spacer(),
+              SizedBox(width: 8.w),
               Text(
                 'LKR ${resepItem.price.toStringAsFixed(2)}',
                 style: TextStyle(
