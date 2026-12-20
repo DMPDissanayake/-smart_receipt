@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:smart_receipt/core/error/failures.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
+import 'package:smart_receipt/feature/auth/domain/entities/app_user.dart';
+import 'package:smart_receipt/feature/auth/presentation/bloc/auth_bloc.dart';
+import 'package:smart_receipt/utils/navigation_routes.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/expense_summary.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
@@ -123,10 +126,21 @@ class _HomeViewState extends State<HomeView> {
             child: Column(
               children: [
                 SizedBox(height: 16.h),
-                HomeAppBar(
-                  profileurl: null,
-                  username: _userName,
-                  onTapNotification: () {},
+                Builder(
+                  builder: (context) {
+                    final user = context.select<AuthBloc, AppUser?>(
+                      (bloc) => bloc.state.user,
+                    );
+                    final authName = user?.displayName ?? '';
+                    return HomeAppBar(
+                      user: user,
+                      // The auth name updates at once after an edit; the
+                      // profile name is the fallback.
+                      username: authName.isNotEmpty ? authName : _userName,
+                      onTapProfile: () =>
+                          Navigator.of(context).pushNamed(Routes.kAccountView),
+                    );
+                  },
                 ),
                 SizedBox(height: 16.h),
                 _buildSummary(),

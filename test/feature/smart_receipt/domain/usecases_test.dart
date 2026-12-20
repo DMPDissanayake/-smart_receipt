@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_receipt/feature/auth/domain/usecases/ensure_verified_user.dart';
 import 'package:smart_receipt/core/error/failures.dart';
 import 'package:smart_receipt/core/result/result.dart';
 import 'package:smart_receipt/core/usecase/usecase.dart';
@@ -19,6 +20,7 @@ import 'package:smart_receipt/feature/smart_receipt/domain/usecases/update_recei
 
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/watch_receipts.dart';
 
+import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/fakes.dart';
 
 ResepItem receipt({
@@ -168,22 +170,66 @@ void main() {
 
   group('AI use cases', () {
     final item = receipt(id: 1, date: DateTime(2026));
+    final verified = EnsureVerifiedUser(
+      FakeAuthRepository(currentUser: verifiedUser),
+    );
+    final unverified = EnsureVerifiedUser(
+      FakeAuthRepository(currentUser: unverifiedUser),
+    );
+    final signedOut = EnsureVerifiedUser(FakeAuthRepository());
+
+    test(
+      'ScanReceiptImage refuses an unverified user without calling AI',
+      () async {
+        final ai = FakeReceiptAiRepository(Success(item));
+        final result = await ScanReceiptImage(ai, unverified)('/tmp/r.jpg');
+        expect(
+          result.failureOrNull(),
+          isA<AuthFailure>().having(
+            (f) => f.reason,
+            'reason',
+            AuthFailureReason.emailNotVerified,
+          ),
+        );
+        expect(ai.scannedPaths, isEmpty);
+      },
+    );
+
+    test(
+      'ParseVoiceExpense refuses a signed-out user without calling AI',
+      () async {
+        final ai = FakeReceiptAiRepository(Success(item));
+        final result = await ParseVoiceExpense(ai, signedOut)('lunch 500');
+        expect(
+          result.failureOrNull(),
+          isA<AuthFailure>().having(
+            (f) => f.reason,
+            'reason',
+            AuthFailureReason.notSignedIn,
+          ),
+        );
+        expect(ai.parsedTexts, isEmpty);
+      },
+    );
 
     test('ScanReceiptImage forwards the image path', () async {
       final ai = FakeReceiptAiRepository(Success(item));
-      expect(await ScanReceiptImage(ai)('/tmp/r.jpg'), Success(item));
+      expect(await ScanReceiptImage(ai, verified)('/tmp/r.jpg'), Success(item));
       expect(ai.scannedPaths, ['/tmp/r.jpg']);
     });
 
     test('ParseVoiceExpense trims the text before parsing', () async {
       final ai = FakeReceiptAiRepository(Success(item));
-      expect(await ParseVoiceExpense(ai)('  lunch 500  '), Success(item));
+      expect(
+        await ParseVoiceExpense(ai, verified)('  lunch 500  '),
+        Success(item),
+      );
       expect(ai.parsedTexts, ['lunch 500']);
     });
 
     test('ParseVoiceExpense rejects empty text without calling AI', () async {
       final ai = FakeReceiptAiRepository(Success(item));
-      final result = await ParseVoiceExpense(ai)('   ');
+      final result = await ParseVoiceExpense(ai, verified)('   ');
       expect(result.failureOrNull(), ParseVoiceExpense.emptyText);
       expect(ai.parsedTexts, isEmpty);
     });

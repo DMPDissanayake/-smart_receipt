@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:page_transition/page_transition.dart';
+import 'package:smart_receipt/feature/auth/presentation/views/account_view.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/views/home_view.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/views/items_view.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/views/scan_receipt_view.dart';
@@ -10,6 +11,7 @@ class Routes {
   static const String kScanReceiptView = "kScanReceiptView";
   static const String kVoiceNoteView = "kVoiceNoteView";
   static const String kItemsView = "kItemsView";
+  static const String kAccountView = "kAccountView";
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -35,6 +37,12 @@ class Routes {
         return PageTransition(
           settings: settings,
           child: const ItemsView(),
+          type: PageTransitionType.fade,
+        );
+      case Routes.kAccountView:
+        return PageTransition(
+          settings: settings,
+          child: const AccountView(),
           type: PageTransitionType.fade,
         );
 

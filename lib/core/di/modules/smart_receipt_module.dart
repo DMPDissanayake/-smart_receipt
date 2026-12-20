@@ -30,6 +30,7 @@ import 'package:smart_receipt/feature/smart_receipt/domain/usecases/run_legacy_m
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/scan_receipt_image.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/update_receipt.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/watch_receipts.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/migration_cubit.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_capture_bloc.dart';
 
@@ -109,8 +110,8 @@ void registerSmartReceiptPresentation(GetIt sl) {
   sl.registerLazySingleton(() => GetMonthlySummary(sl(), sl()));
   sl.registerLazySingleton(() => GetUserSettings(sl()));
   sl.registerLazySingleton(() => PickReceiptImage(sl()));
-  sl.registerLazySingleton(() => ScanReceiptImage(sl()));
-  sl.registerLazySingleton(() => ParseVoiceExpense(sl()));
+  sl.registerLazySingleton(() => ScanReceiptImage(sl(), sl()));
+  sl.registerLazySingleton(() => ParseVoiceExpense(sl(), sl()));
 
   sl.registerFactory<ReceiptBloc>(
     () => ReceiptBloc(
@@ -124,6 +125,7 @@ void registerSmartReceiptPresentation(GetIt sl) {
       getUserSettings: sl(),
     ),
   );
+  sl.registerFactory(() => MigrationCubit(sl()));
   sl.registerFactory<ReceiptCaptureBloc>(
     () =>
         ReceiptCaptureBloc(pickImage: sl(), scanImage: sl(), parseVoice: sl()),

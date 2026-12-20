@@ -38,6 +38,18 @@ class AppTextField extends StatefulWidget {
   final bool? disallowNegativeCurrency;
   final TextAlign? textAlign;
 
+  /// Keyboard action button (next, done, ...). Defaults to the platform's.
+  final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
+  final Iterable<String>? autofillHints;
+
+  /// An error to show under the field, e.g. from a bloc's validation
+  /// failure. Also marks the border as an error.
+  final String? errorText;
+
+  /// What screen readers announce for the field; defaults to [label].
+  final String? semanticsLabel;
+
   const AppTextField({
     super.key,
     this.controller,
@@ -70,6 +82,11 @@ class AppTextField extends StatefulWidget {
     this.suffixIcon,
     this.hasInnerShadow = false,
     this.textAlign,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.sentences,
+    this.autofillHints,
+    this.errorText,
+    this.semanticsLabel,
   });
 
   @override
@@ -166,192 +183,217 @@ class _AppTextFieldState extends State<AppTextField> {
             ),
           ),
         // Container with inset shadow wrapping TextFormField
-        TextFormField(
-          textAlign: widget.textAlign ?? TextAlign.start,
-          onChanged: (text) {
-            if (_errorMessage.isNotEmpty) {
-              setState(() {
-                _errorMessage = '';
-              });
-            }
-            if (widget.isCurrency!) {
-              int commaCount = text.split(',').length - 1;
-              int dotCount = text.split('.').length - 1;
-              setState(() {
-                totalCount = commaCount + dotCount;
-              });
-            }
-            if (widget.onTextChanged != null) {
-              widget.onTextChanged!(text);
-            }
-          },
-          key: fieldKey,
-          validator: (value) {
-            if (widget.validator != null) {
-              final error = widget.validator!(value);
-              if (error != null && error.isNotEmpty) {
+        Semantics(
+          label: widget.semanticsLabel ?? widget.label,
+          child: TextFormField(
+            textInputAction: widget.textInputAction,
+            autofillHints: widget.autofillHints,
+            forceErrorText: (widget.errorText?.isNotEmpty ?? false)
+                ? ' '
+                : null,
+            textAlign: widget.textAlign ?? TextAlign.start,
+            onChanged: (text) {
+              if (_errorMessage.isNotEmpty) {
+                setState(() {
+                  _errorMessage = '';
+                });
+              }
+              if (widget.isCurrency!) {
+                int commaCount = text.split(',').length - 1;
+                int dotCount = text.split('.').length - 1;
+                setState(() {
+                  totalCount = commaCount + dotCount;
+                });
+              }
+              if (widget.onTextChanged != null) {
+                widget.onTextChanged!(text);
+              }
+            },
+            key: fieldKey,
+            validator: (value) {
+              if (widget.validator != null) {
+                final error = widget.validator!(value);
+                if (error != null && error.isNotEmpty) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      setState(() {
+                        _errorMessage = error;
+                      });
+                    }
+                  });
+                  return ' '; // Return a non-empty, but invisible string to trigger error state for border
+                }
+              }
+              // Clear error if validation passes
+              if (_errorMessage.isNotEmpty) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (mounted) {
                     setState(() {
-                      _errorMessage = error;
+                      _errorMessage = '';
                     });
                   }
                 });
-                return ' '; // Return a non-empty, but invisible string to trigger error state for border
               }
-            }
-            // Clear error if validation passes
-            if (_errorMessage.isNotEmpty) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  setState(() {
-                    _errorMessage = '';
-                  });
-                }
-              });
-            }
-            return null;
-          },
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          onFieldSubmitted: (value) {
-            if (widget.onSubmit != null) widget.onSubmit!(value);
-          },
-          focusNode: _focusNode,
-          controller: _controller,
-          obscureText: widget.obscureText!,
-          enabled: widget.isEnable,
-          maxLines: widget.maxLines,
-          textCapitalization: TextCapitalization.sentences,
-          maxLength: widget.isCurrency!
-              ? widget.maxLength != null
-                    ? widget.maxLength! + totalCount
-                    : null
-              : widget.maxLength,
-          inputFormatters: [
-            if (widget.isPercentage!) _percentageFormatter(),
-            if (widget.isCurrency!)
-              SimpleCurrencyInputFormatter(
-                allowNegative: !(widget.disallowNegativeCurrency ?? false),
-                maxDecimalDigits: widget.maxDecimalDigits ?? 2,
-                locale: 'en_US',
-              ),
-            if (widget.isCurrency!)
-              SimpleCurrencyInputFormatter(
-                allowNegative: !(widget.disallowNegativeCurrency ?? false),
-                maxDecimalDigits: widget.maxDecimalDigits ?? 2,
-                locale: 'en_US',
-              ),
-            if (widget.textInputFormatter != null) widget.textInputFormatter!,
-            if (widget.filterType == FilterType.decimal)
-              FilteringTextInputFormatter.allow(RegExp(r'^[0-9,.]*$')),
-            if (widget.filterType == FilterType.letters)
-              FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
-            if (widget.filterType == FilterType.alphanumeric)
-              FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\s]')),
-            if (widget.filterType == FilterType.digits)
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-            if (widget.filterType == FilterType.amount)
-              FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-            if (widget.filterType == FilterType.noDigits)
-              FilteringTextInputFormatter.allow(RegExp(r'[^\d]')),
-            if (widget.filterType == FilterType.email)
-              FilteringTextInputFormatter.deny(RegExp(r'[^\w.@+-]')),
-            if (widget.filterType == FilterType.noLeadingSpecialOrSpace)
-              _NoLeadingSpecialOrSpaceFormatter(),
-            if (widget.filterType == FilterType.noLeadingSpace)
-              _NoLeadingSpacesFormatter(),
-          ],
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: AppDimensions.kFontSize16,
-            height: AppDimensions.kLineHeight14(22),
-            letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-            color: widget.isEnable == true
-                ? widget.inputTextColor ?? AppColors.initColors().blackTextColor
-                : widget.inputTextColor?.withValues(alpha: 0.4) ??
-                      AppColors.initColors().blackTextColor.withValues(
-                        alpha: 0.4,
-                      ),
-          ),
-          keyboardType: widget.inputType ?? TextInputType.text,
-          decoration: InputDecoration(
-            // RTL-friendly padding
-            contentPadding: EdgeInsets.only(
-              left: 12.w,
-              right: 12.w,
-              top: 9.h,
-              bottom: 9.h,
-            ),
-            isDense: true,
-            counterText: "",
-            errorText: null, // We are showing error message on top
-            errorStyle: const TextStyle(
-              height: 0,
-              fontSize: 0,
-              color: Colors.transparent,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(
-                color: AppColors.initColors().widgetBorderColor,
-                width: 1.w,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(8.r)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(
-                color: AppColors.initColors().widgetBorderColor,
-                width: 1.w,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(8.r)),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderSide: BorderSide(
-                color: AppColors.initColors().errorColor,
-                width: 1.w,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(8.r)),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderSide: BorderSide(
-                color: AppColors.initColors().errorColor,
-                width: 1.w,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(8.r)),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(
-                color: AppColors.initColors().widgetBorderColor,
-                width: 1.w,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(8.r)),
-            ),
-            border: OutlineInputBorder(
-              borderSide: BorderSide(
-                color: AppColors.initColors().widgetBorderColor,
-                width: 1.w,
-              ),
-              borderRadius: BorderRadius.all(Radius.circular(8.r)),
-            ),
-            prefixIcon: widget.prefixIcon,
-            prefixIconConstraints: BoxConstraints(minWidth: 25.w),
-            suffixIconConstraints: BoxConstraints(minWidth: 25.w),
-            suffixIcon: widget.suffixIcon,
-            filled: true,
-            fillColor: AppColors.initColors().nonChangeWhite,
-            hintText: widget.hint,
-            hintStyle: TextStyle(
-              fontWeight: FontWeight.w400,
+              return null;
+            },
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            onFieldSubmitted: (value) {
+              if (widget.onSubmit != null) widget.onSubmit!(value);
+            },
+            focusNode: _focusNode,
+            controller: _controller,
+            obscureText: widget.obscureText!,
+            enabled: widget.isEnable,
+            maxLines: widget.maxLines,
+            textCapitalization: widget.textCapitalization,
+            maxLength: widget.isCurrency!
+                ? widget.maxLength != null
+                      ? widget.maxLength! + totalCount
+                      : null
+                : widget.maxLength,
+            inputFormatters: [
+              if (widget.isPercentage!) _percentageFormatter(),
+              if (widget.isCurrency!)
+                SimpleCurrencyInputFormatter(
+                  allowNegative: !(widget.disallowNegativeCurrency ?? false),
+                  maxDecimalDigits: widget.maxDecimalDigits ?? 2,
+                  locale: 'en_US',
+                ),
+              if (widget.isCurrency!)
+                SimpleCurrencyInputFormatter(
+                  allowNegative: !(widget.disallowNegativeCurrency ?? false),
+                  maxDecimalDigits: widget.maxDecimalDigits ?? 2,
+                  locale: 'en_US',
+                ),
+              if (widget.textInputFormatter != null) widget.textInputFormatter!,
+              if (widget.filterType == FilterType.decimal)
+                FilteringTextInputFormatter.allow(RegExp(r'^[0-9,.]*$')),
+              if (widget.filterType == FilterType.letters)
+                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
+              if (widget.filterType == FilterType.alphanumeric)
+                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\s]')),
+              if (widget.filterType == FilterType.digits)
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
+              if (widget.filterType == FilterType.amount)
+                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+              if (widget.filterType == FilterType.noDigits)
+                FilteringTextInputFormatter.allow(RegExp(r'[^\d]')),
+              if (widget.filterType == FilterType.email)
+                FilteringTextInputFormatter.deny(RegExp(r'[^\w.@+-]')),
+              if (widget.filterType == FilterType.noLeadingSpecialOrSpace)
+                _NoLeadingSpecialOrSpaceFormatter(),
+              if (widget.filterType == FilterType.noLeadingSpace)
+                _NoLeadingSpacesFormatter(),
+            ],
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
               fontSize: AppDimensions.kFontSize16,
-              height: 24 / 22,
-              letterSpacing: -0.6,
+              height: AppDimensions.kLineHeight14(22),
+              letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
               color: widget.isEnable == true
-                  ? AppColors.initColors().blackTextColor.withValues(alpha: 0.2)
-                  : AppColors.initColors().blackTextColor.withValues(
-                      alpha: 0.2,
-                    ),
+                  ? widget.inputTextColor ??
+                        AppColors.initColors().blackTextColor
+                  : widget.inputTextColor?.withValues(alpha: 0.4) ??
+                        AppColors.initColors().blackTextColor.withValues(
+                          alpha: 0.4,
+                        ),
+            ),
+            keyboardType: widget.inputType ?? TextInputType.text,
+            decoration: InputDecoration(
+              // RTL-friendly padding
+              contentPadding: EdgeInsets.only(
+                left: 12.w,
+                right: 12.w,
+                top: 9.h,
+                bottom: 9.h,
+              ),
+              isDense: true,
+              counterText: "",
+              errorText: null, // We are showing error message on top
+              errorStyle: const TextStyle(
+                height: 0,
+                fontSize: 0,
+                color: Colors.transparent,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: AppColors.initColors().widgetBorderColor,
+                  width: 1.w,
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(8.r)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: AppColors.initColors().widgetBorderColor,
+                  width: 1.w,
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(8.r)),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: AppColors.initColors().errorColor,
+                  width: 1.w,
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(8.r)),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: AppColors.initColors().errorColor,
+                  width: 1.w,
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(8.r)),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: AppColors.initColors().widgetBorderColor,
+                  width: 1.w,
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(8.r)),
+              ),
+              border: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color: AppColors.initColors().widgetBorderColor,
+                  width: 1.w,
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(8.r)),
+              ),
+              prefixIcon: widget.prefixIcon,
+              prefixIconConstraints: BoxConstraints(minWidth: 25.w),
+              suffixIconConstraints: BoxConstraints(minWidth: 25.w),
+              suffixIcon: widget.suffixIcon,
+              filled: true,
+              fillColor: AppColors.initColors().nonChangeWhite,
+              hintText: widget.hint,
+              hintStyle: TextStyle(
+                fontWeight: FontWeight.w400,
+                fontSize: AppDimensions.kFontSize16,
+                height: 24 / 22,
+                letterSpacing: -0.6,
+                color: widget.isEnable == true
+                    ? AppColors.initColors().blackTextColor.withValues(
+                        alpha: 0.2,
+                      )
+                    : AppColors.initColors().blackTextColor.withValues(
+                        alpha: 0.2,
+                      ),
+              ),
             ),
           ),
         ),
+        if (widget.errorText case final error? when error.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(top: 6.h),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: TextStyle(
+                  fontSize: AppDimensions.kFontSize12,
+                  color: AppColors.initColors().errorColor,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

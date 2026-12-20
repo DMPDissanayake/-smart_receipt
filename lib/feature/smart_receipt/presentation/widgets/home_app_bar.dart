@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
+import 'package:smart_receipt/feature/auth/domain/entities/app_user.dart';
+import 'package:smart_receipt/feature/auth/presentation/widgets/user_avatar.dart';
 import 'package:smart_receipt/utils/app_dimensions.dart';
-import 'package:smart_receipt/utils/app_images.dart';
-import 'package:svg_flutter/svg.dart';
 
+/// Greeting with the account avatar; tapping the avatar opens the account
+/// screen.
 class HomeAppBar extends StatelessWidget {
-  final String? profileurl;
+  final AppUser? user;
   final String username;
-  final VoidCallback onTapNotification;
+  final VoidCallback onTapProfile;
 
   const HomeAppBar({
     super.key,
-    required this.profileurl,
+    required this.user,
     required this.username,
-    required this.onTapNotification,
+    required this.onTapProfile,
   });
 
   @override
@@ -23,20 +25,15 @@ class HomeAppBar extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 8.w),
       child: Row(
         children: [
-          // Profile Image
-          SizedBox(
-            width: 48.w,
-            height: 48.h,
-            child: CircleAvatar(
-              radius: 24.r,
-              backgroundColor: AppColors.initColors().greyColor01,
-              backgroundImage: profileurl != null
-                  ? NetworkImage(profileurl!)
-                  : Image.asset(
-                      AppImages.pngProfileImage,
-                      fit: BoxFit.contain,
-                    ).image,
-              child: null,
+          // Account avatar: Google photo or initials.
+          Semantics(
+            button: true,
+            label: 'Account',
+            excludeSemantics: true,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTapProfile,
+              child: UserAvatar(user: user, radius: 24.r),
             ),
           ),
           SizedBox(width: 12.w),
@@ -85,45 +82,6 @@ class HomeAppBar extends StatelessWidget {
                   ],
                 ),
               ],
-            ),
-          ),
-
-          // Notification Button with Green Badge
-          InkWell(
-            onTap: onTapNotification,
-            child: Container(
-              padding: EdgeInsets.all(10.h),
-              decoration: BoxDecoration(
-                color: AppColors.initColors().primaryColor.withValues(
-                  alpha: 0.25,
-                ),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.initColors().primaryColor.withValues(
-                    alpha: 0.1,
-                  ),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.initColors().primaryColor.withValues(
-                      alpha: 0.05,
-                    ),
-                    blurRadius: 10,
-                    spreadRadius: 2,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Center(
-                child: SvgPicture.asset(
-                  AppImages.svgNotification,
-                  colorFilter: ColorFilter.mode(
-                    AppColors.initColors().primaryColor,
-                    BlendMode.srcIn,
-                  ),
-                  height: 20.h,
-                ),
-              ),
             ),
           ),
         ],

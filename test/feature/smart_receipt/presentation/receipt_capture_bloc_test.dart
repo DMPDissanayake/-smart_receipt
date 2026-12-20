@@ -11,6 +11,9 @@ import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_ca
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_capture_event.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_capture_state.dart';
 
+import 'package:smart_receipt/feature/auth/domain/usecases/ensure_verified_user.dart';
+
+import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/fakes.dart';
 
 final scanned = ResepItem(
@@ -18,6 +21,10 @@ final scanned = ResepItem(
   price: 1200,
   category: AppCategories.otherExpense,
   dateTime: DateTime(2026, 12, 18),
+);
+
+final verified = EnsureVerifiedUser(
+  FakeAuthRepository(currentUser: verifiedUser),
 );
 
 void main() {
@@ -30,8 +37,8 @@ void main() {
     ai = FakeReceiptAiRepository(Success(scanned));
     bloc = ReceiptCaptureBloc(
       pickImage: PickReceiptImage(images),
-      scanImage: ScanReceiptImage(ai),
-      parseVoice: ParseVoiceExpense(ai),
+      scanImage: ScanReceiptImage(ai, verified),
+      parseVoice: ParseVoiceExpense(ai, verified),
     );
   });
 

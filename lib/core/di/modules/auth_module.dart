@@ -24,6 +24,12 @@ import 'package:smart_receipt/feature/auth/domain/usecases/sign_in_with_google.d
 import 'package:smart_receipt/feature/auth/domain/usecases/sign_out.dart';
 import 'package:smart_receipt/feature/auth/domain/usecases/sign_up_with_email.dart';
 import 'package:smart_receipt/feature/auth/domain/usecases/update_display_name.dart';
+import 'package:smart_receipt/feature/auth/presentation/bloc/auth_bloc.dart';
+import 'package:smart_receipt/feature/auth/presentation/cubit/account_cubit.dart';
+import 'package:smart_receipt/feature/auth/presentation/cubit/forgot_password_cubit.dart';
+import 'package:smart_receipt/feature/auth/presentation/cubit/login_cubit.dart';
+import 'package:smart_receipt/feature/auth/presentation/cubit/sign_up_cubit.dart';
+import 'package:smart_receipt/feature/auth/presentation/cubit/verify_email_cubit.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/user_settings.dart';
 
 /// Registers everything the auth feature needs.
@@ -66,7 +72,7 @@ void registerAuthData(GetIt sl) {
   );
 }
 
-/// Use cases (and, from phase 4, blocs). Needs only [AuthRepository], so
+/// Use cases, blocs and cubits. Needs only [AuthRepository], so
 /// tests can register a fake and reuse this wiring.
 void registerAuthPresentation(GetIt sl) {
   sl.registerLazySingleton(() => ObserveAuthState(sl()));
@@ -82,4 +88,21 @@ void registerAuthPresentation(GetIt sl) {
   sl.registerLazySingleton(() => SendPasswordReset(sl()));
   sl.registerLazySingleton(() => UpdateDisplayName(sl()));
   sl.registerLazySingleton(() => DeleteAccount(sl()));
+
+  sl.registerFactory(() => AuthBloc(observeAuthState: sl(), signOut: sl()));
+  sl.registerFactory(
+    () => LoginCubit(
+      signInWithEmail: sl(),
+      signInWithGoogle: sl(),
+      linkGoogleAccount: sl(),
+    ),
+  );
+  sl.registerFactory(() => SignUpCubit(sl()));
+  sl.registerFactory(() => ForgotPasswordCubit(sl()));
+  sl.registerFactory(
+    () => VerifyEmailCubit(sendEmailVerification: sl(), reloadUser: sl()),
+  );
+  sl.registerFactory(
+    () => AccountCubit(updateDisplayName: sl(), deleteAccount: sl()),
+  );
 }
