@@ -140,8 +140,8 @@ class _AppTextFieldState extends State<AppTextField> {
                         letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
                         color: widget.isEnable == true
                             ? AppColors.initColors().blackTextColor
-                            : AppColors.initColors().blackTextColor.withValues(alpha: 
-                                0.4,
+                            : AppColors.initColors().blackTextColor.withValues(
+                                alpha: 0.4,
                               ),
                       ),
                       children: [
@@ -269,7 +269,9 @@ class _AppTextFieldState extends State<AppTextField> {
             color: widget.isEnable == true
                 ? widget.inputTextColor ?? AppColors.initColors().blackTextColor
                 : widget.inputTextColor?.withValues(alpha: 0.4) ??
-                      AppColors.initColors().blackTextColor.withValues(alpha: 0.4),
+                      AppColors.initColors().blackTextColor.withValues(
+                        alpha: 0.4,
+                      ),
           ),
           keyboardType: widget.inputType ?? TextInputType.text,
           decoration: InputDecoration(
@@ -344,7 +346,9 @@ class _AppTextFieldState extends State<AppTextField> {
               letterSpacing: -0.6,
               color: widget.isEnable == true
                   ? AppColors.initColors().blackTextColor.withValues(alpha: 0.2)
-                  : AppColors.initColors().blackTextColor.withValues(alpha: 0.2),
+                  : AppColors.initColors().blackTextColor.withValues(
+                      alpha: 0.2,
+                    ),
             ),
           ),
         ),
