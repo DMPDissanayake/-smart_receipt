@@ -1,17 +1,17 @@
-enum AlertType { SUCCESS, FAIL, WARNING }
+enum AlertType { success, fail, warning }
 
-enum ButtonType { ENABLED, DISABLED }
+enum ButtonType { enabled, disabled }
 
-enum ThemeType { LIGHT, DARK }
+enum ThemeType { light, dark }
 
 enum FilterType {
-  TYPE1, // Allow only, digits, dots, and commas.
-  TYPE2, // Allow only, a to z, A to Z or a whitespace.
-  TYPE3, // Allow only, a to z, A to Z or a whitespace and digits.
-  TYPE4, // Only allow digits
-  TYPE5, // Allow only integer or double
-  TYPE6, // Allow anything except numbers.
-  TYPE7, // Allow for email.
-  TYPE8, // block leading spaces and special characters.
-  TYPE9, // block leading spaces
+  decimal, // Allow only digits, dots, and commas.
+  letters, // Allow only a to z, A to Z or a whitespace.
+  alphanumeric, // Allow only a to z, A to Z, digits or a whitespace.
+  digits, // Only allow digits.
+  amount, // Allow only an integer or a double (up to 2 decimals).
+  noDigits, // Allow anything except numbers.
+  email, // Allow characters valid in an email address.
+  noLeadingSpecialOrSpace, // Block leading spaces and special characters.
+  noLeadingSpace, // Block leading spaces.
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart' as intl;
-import 'package:provider/provider.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/utils/app_dimensions.dart';
 import '../../../utils/enums.dart';
@@ -39,7 +38,8 @@ class AppTextField extends StatefulWidget {
   final bool? disallowNegativeCurrency;
   final TextAlign? textAlign;
 
-  AppTextField({
+  const AppTextField({
+    super.key,
     this.controller,
     this.disallowNegativeCurrency = false,
     this.height,
@@ -140,7 +140,7 @@ class _AppTextFieldState extends State<AppTextField> {
                         letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
                         color: widget.isEnable == true
                             ? AppColors.initColors().blackTextColor
-                            : AppColors.initColors().blackTextColor.withOpacity(
+                            : AppColors.initColors().blackTextColor.withValues(alpha: 
                                 0.4,
                               ),
                       ),
@@ -155,7 +155,7 @@ class _AppTextFieldState extends State<AppTextField> {
                             color: widget.isEnable == true
                                 ? AppColors.initColors().redTextColor1
                                 : AppColors.initColors().redTextColor1
-                                      .withOpacity(0.4),
+                                      .withValues(alpha: 0.4),
                           ),
                         ),
                       ],
@@ -242,23 +242,23 @@ class _AppTextFieldState extends State<AppTextField> {
                 locale: 'en_US',
               ),
             if (widget.textInputFormatter != null) widget.textInputFormatter!,
-            if (widget.filterType == FilterType.TYPE1)
+            if (widget.filterType == FilterType.decimal)
               FilteringTextInputFormatter.allow(RegExp(r'^[0-9,.]*$')),
-            if (widget.filterType == FilterType.TYPE2)
+            if (widget.filterType == FilterType.letters)
               FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
-            if (widget.filterType == FilterType.TYPE3)
+            if (widget.filterType == FilterType.alphanumeric)
               FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\s]')),
-            if (widget.filterType == FilterType.TYPE4)
+            if (widget.filterType == FilterType.digits)
               FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-            if (widget.filterType == FilterType.TYPE5)
+            if (widget.filterType == FilterType.amount)
               FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-            if (widget.filterType == FilterType.TYPE6)
+            if (widget.filterType == FilterType.noDigits)
               FilteringTextInputFormatter.allow(RegExp(r'[^\d]')),
-            if (widget.filterType == FilterType.TYPE7)
+            if (widget.filterType == FilterType.email)
               FilteringTextInputFormatter.deny(RegExp(r'[^\w.@+-]')),
-            if (widget.filterType == FilterType.TYPE8)
+            if (widget.filterType == FilterType.noLeadingSpecialOrSpace)
               _NoLeadingSpecialOrSpaceFormatter(),
-            if (widget.filterType == FilterType.TYPE9)
+            if (widget.filterType == FilterType.noLeadingSpace)
               _NoLeadingSpacesFormatter(),
           ],
           style: TextStyle(
@@ -268,8 +268,8 @@ class _AppTextFieldState extends State<AppTextField> {
             letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
             color: widget.isEnable == true
                 ? widget.inputTextColor ?? AppColors.initColors().blackTextColor
-                : widget.inputTextColor?.withOpacity(0.4) ??
-                      AppColors.initColors().blackTextColor.withOpacity(0.4),
+                : widget.inputTextColor?.withValues(alpha: 0.4) ??
+                      AppColors.initColors().blackTextColor.withValues(alpha: 0.4),
           ),
           keyboardType: widget.inputType ?? TextInputType.text,
           decoration: InputDecoration(
@@ -343,8 +343,8 @@ class _AppTextFieldState extends State<AppTextField> {
               height: 24 / 22,
               letterSpacing: -0.6,
               color: widget.isEnable == true
-                  ? AppColors.initColors().blackTextColor.withOpacity(0.2)
-                  : AppColors.initColors().blackTextColor.withOpacity(0.2),
+                  ? AppColors.initColors().blackTextColor.withValues(alpha: 0.2)
+                  : AppColors.initColors().blackTextColor.withValues(alpha: 0.2),
             ),
           ),
         ),

@@ -128,10 +128,10 @@ class BackIcon extends StatelessWidget {
         height: 50.h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(100.r),
-          color: AppColors.initColors().primaryColor.withOpacity(0.2),
+          color: AppColors.initColors().primaryColor.withValues(alpha: 0.2),
           border: Border.all(
             width: 1,
-            color: AppColors.initColors().primaryColor.withOpacity(0.01),
+            color: AppColors.initColors().primaryColor.withValues(alpha: 0.01),
           ),
         ),
         child: Directionality(

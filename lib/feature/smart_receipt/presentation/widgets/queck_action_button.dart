@@ -27,11 +27,11 @@ class QueckActionButton extends StatelessWidget {
           color: AppColors.initColors().nonChangeWhite,
           border: Border.all(
             width: 1,
-            color: AppColors.initColors().primaryColor.withOpacity(0.5),
+            color: AppColors.initColors().primaryColor.withValues(alpha: 0.5),
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.initColors().nonChangeBlack.withOpacity(0.12),
+              color: AppColors.initColors().nonChangeBlack.withValues(alpha: 0.12),
               offset: const Offset(4, 0),
               blurRadius: 24,
               spreadRadius: 0,
@@ -44,7 +44,7 @@ class QueckActionButton extends StatelessWidget {
           children: [
             SvgPicture.asset(
               icon,
-              color: AppColors.initColors().primaryColor,
+              colorFilter: ColorFilter.mode(AppColors.initColors().primaryColor, BlendMode.srcIn),
               height: 25.h,
             ),
             SizedBox(height: 16.h),

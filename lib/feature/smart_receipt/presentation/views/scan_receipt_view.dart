@@ -139,7 +139,7 @@ class _ScanReceiptViewState extends State<ScanReceiptView> {
                           height: AppDimensions.kLineHeight22(10),
                           letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
                           color: AppColors.initColors().blackTextColor
-                              .withOpacity(0.4),
+                              .withValues(alpha: 0.4),
                         ),
                       ),
                     ],
@@ -157,7 +157,7 @@ class _ScanReceiptViewState extends State<ScanReceiptView> {
                               AppImages.svgScan,
                               width: 230.w,
                               height: 170.h,
-                              color: AppColors.initColors().primaryColor,
+                              colorFilter: ColorFilter.mode(AppColors.initColors().primaryColor, BlendMode.srcIn),
                             ),
                             SizedBox(height: 24.h),
                             Text(
@@ -171,7 +171,7 @@ class _ScanReceiptViewState extends State<ScanReceiptView> {
                                   1,
                                 ),
                                 color: AppColors.initColors().blackTextColor
-                                    .withOpacity(0.4),
+                                    .withValues(alpha: 0.4),
                               ),
                             ),
                           ],

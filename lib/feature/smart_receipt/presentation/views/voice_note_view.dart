@@ -29,7 +29,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
   final ReceiptScannerService _scannerService = sl<ReceiptScannerService>();
   late final ReceiptBloc _bloc;
 
-  SpeechToText _speechToText = SpeechToText();
+  final SpeechToText _speechToText = SpeechToText();
   bool _speechEnabled = false;
   String _lastWords = '';
   bool _isLoading = false;
@@ -42,20 +42,35 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
   }
 
   /// This has to happen only once per app
-  void _initSpeech() async {
-    _speechEnabled = await _speechToText.initialize();
-    setState(() {});
+  Future<void> _initSpeech() async {
+    final enabled = await _speechToText.initialize();
+    if (!mounted) return;
+    setState(() => _speechEnabled = enabled);
   }
 
-  void _startListening() async {
+  Future<void> _startListening() async {
+    if (!_speechEnabled) {
+      // Permission denied or no speech recognizer on this device.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Speech recognition is not available. Check microphone and speech permissions.',
+          ),
+          backgroundColor: AppColors.initColors().errorColor,
+        ),
+      );
+      return;
+    }
     await _speechToText.listen(onResult: _onSpeechResult);
+    if (!mounted) return;
     setState(() {});
   }
 
-  void _stopListening() async {
+  Future<void> _stopListening() async {
     await _speechToText.stop();
-    _processVoiceNote();
+    if (!mounted) return;
     setState(() {});
+    await _processVoiceNote();
   }
 
   void _onSpeechResult(SpeechRecognitionResult result) {
@@ -161,7 +176,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
                           height: AppDimensions.kLineHeight22(10),
                           letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
                           color: AppColors.initColors().blackTextColor
-                              .withOpacity(0.4),
+                              .withValues(alpha: 0.4),
                         ),
                       ),
                     ],
@@ -198,7 +213,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
                         width: double.infinity,
                         decoration: BoxDecoration(
                           color: AppColors.initColors().primaryColor
-                              .withOpacity(0.2),
+                              .withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(
                             width: 1,
@@ -234,7 +249,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
                 children: [
                   SvgPicture.asset(
                     AppImages.svgVoice,
-                    color: AppColors.initColors().primaryColor,
+                    colorFilter: ColorFilter.mode(AppColors.initColors().primaryColor, BlendMode.srcIn),
                     width: 120.w,
                     height: 120.h,
                   ),
@@ -245,7 +260,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
                     style: TextStyle(
                       fontWeight: FontWeight.w400,
                       fontSize: AppDimensions.kFontSize14,
-                      color: AppColors.initColors().blackTextColor.withOpacity(
+                      color: AppColors.initColors().blackTextColor.withValues(alpha: 
                         0.4,
                       ),
                     ),

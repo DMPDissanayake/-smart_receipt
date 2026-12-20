@@ -17,7 +17,7 @@ class ReceiptRepositoryImpl implements ReceiptRepository {
       ..category = (CategoryModel()
         ..name = receipt.category.name
         ..iconCodePoint = receipt.category.icon.codePoint
-        ..colorValue = receipt.category.color.value
+        ..colorValue = receipt.category.color.toARGB32()
         ..description = receipt.category.description)
       ..dateTime = receipt.dateTime
       ..isIncome = false;
@@ -65,7 +65,7 @@ class ReceiptRepositoryImpl implements ReceiptRepository {
       ..category = (CategoryModel()
         ..name = receipt.category.name
         ..iconCodePoint = receipt.category.icon.codePoint
-        ..colorValue = receipt.category.color.value
+        ..colorValue = receipt.category.color.toARGB32()
         ..description = receipt.category.description)
       ..dateTime = receipt.dateTime
       ..isIncome = receipt.isIncome ?? false;

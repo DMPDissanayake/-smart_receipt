@@ -135,7 +135,7 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
                         height: 40.h,
                         decoration: BoxDecoration(
                           color: AppColors.initColors().primaryColor
-                              .withOpacity(0.3),
+                              .withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Center(
@@ -156,7 +156,7 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
                         width: 40.w,
                         height: 40.h,
                         decoration: BoxDecoration(
-                          color: AppColors.initColors().errorColor.withOpacity(
+                          color: AppColors.initColors().errorColor.withValues(alpha: 
                             0.3,
                           ),
                           borderRadius: BorderRadius.circular(8.r),
@@ -178,9 +178,9 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
             Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                color: widget.item.category.color.withOpacity(0.3),
+                color: widget.item.category.color.withValues(alpha: 0.3),
                 border: Border.all(
-                  color: widget.item.category.color.withOpacity(0.3),
+                  color: widget.item.category.color.withValues(alpha: 0.3),
                   width: 1,
                 ),
                 borderRadius: BorderRadius.circular(12.r),
@@ -258,7 +258,7 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
               fontSize: AppDimensions.kFontSize12,
               height: AppDimensions.kLineHeight22(12),
               letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-              color: AppColors.initColors().nonChangeBlack.withOpacity(0.4),
+              color: AppColors.initColors().nonChangeBlack.withValues(alpha: 0.4),
             ),
           ),
         ],

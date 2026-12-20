@@ -54,7 +54,7 @@ class HomeAppBar extends StatelessWidget {
                     fontSize: AppDimensions.kFontSize12,
                     height: AppDimensions.kLineHeight22(1),
                     letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-                    color: AppColors.initColors().blackTextColor.withOpacity(
+                    color: AppColors.initColors().blackTextColor.withValues(alpha: 
                       0.5,
                     ),
                   ),
@@ -94,14 +94,14 @@ class HomeAppBar extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(10.h),
               decoration: BoxDecoration(
-                color: AppColors.initColors().primaryColor.withOpacity(0.25),
+                color: AppColors.initColors().primaryColor.withValues(alpha: 0.25),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.initColors().primaryColor.withOpacity(0.1),
+                  color: AppColors.initColors().primaryColor.withValues(alpha: 0.1),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.initColors().primaryColor.withOpacity(
+                    color: AppColors.initColors().primaryColor.withValues(alpha: 
                       0.05,
                     ),
                     blurRadius: 10,
@@ -113,7 +113,7 @@ class HomeAppBar extends StatelessWidget {
               child: Center(
                 child: SvgPicture.asset(
                   AppImages.svgNotification,
-                  color: AppColors.initColors().primaryColor,
+                  colorFilter: ColorFilter.mode(AppColors.initColors().primaryColor, BlendMode.srcIn),
                   height: 20.h,
                 ),
               ),

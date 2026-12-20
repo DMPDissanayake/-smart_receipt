@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../utils/enums.dart';
 
 class AppColors {
-  static ThemeType _currentTheme = ThemeType.LIGHT;
+  static ThemeType _currentTheme = ThemeType.light;
 
   AppColors({
     required this.primaryColor,
@@ -32,7 +32,7 @@ class AppColors {
   Color desabledAppButtonTextColor;
 
   static AppColors initColors() {
-    if (_currentTheme == ThemeType.LIGHT) {
+    if (_currentTheme == ThemeType.light) {
       return initializeLightColors();
     } else {
       return initializeDarkColors();
@@ -53,9 +53,9 @@ class AppColors {
       greenColor: Colors.green,
       redTextColor1: Colors.red,
       errorColor: Colors.red,
-      widgetBorderColor: Colors.black.withOpacity(0.5),
-      desabledAppButtonColor: Colors.black.withOpacity(0.2),
-      desabledAppButtonTextColor: Colors.black.withOpacity(0.5),
+      widgetBorderColor: Colors.black.withValues(alpha: 0.5),
+      desabledAppButtonColor: Colors.black.withValues(alpha: 0.2),
+      desabledAppButtonTextColor: Colors.black.withValues(alpha: 0.5),
     );
   }
 
@@ -69,9 +69,9 @@ class AppColors {
       greenColor: Colors.green,
       redTextColor1: Colors.red,
       errorColor: Colors.red,
-      widgetBorderColor: Colors.black.withOpacity(0.5),
-      desabledAppButtonColor: Colors.black.withOpacity(0.2),
-      desabledAppButtonTextColor: Colors.black.withOpacity(0.5),
+      widgetBorderColor: Colors.black.withValues(alpha: 0.5),
+      desabledAppButtonColor: Colors.black.withValues(alpha: 0.2),
+      desabledAppButtonTextColor: Colors.black.withValues(alpha: 0.5),
     );
   }
 }

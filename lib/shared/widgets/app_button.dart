@@ -85,7 +85,7 @@ class AppButton extends StatefulWidget {
   final double? fontSize;
   final AppButtonController? controller; // ✅ New controller
 
-  AppButton({
+  const AppButton({
     super.key,
     required this.buttonText,
     required this.onTapButton,
@@ -98,7 +98,7 @@ class AppButton extends StatefulWidget {
     this.borderColor,
     this.fontSize,
     this.controller,
-    this.buttonType = ButtonType.ENABLED,
+    this.buttonType = ButtonType.enabled,
   });
 
   @override
@@ -130,7 +130,7 @@ class _AppButtonState extends State<AppButton> {
     final bool isDisabledByTimer =
         widget.controller?.isDisabledByTimer ?? false;
     final bool isTappable =
-        widget.buttonType == ButtonType.ENABLED &&
+        widget.buttonType == ButtonType.enabled &&
         !isLoading &&
         !isDisabledByTimer;
 
@@ -162,7 +162,7 @@ class MiddleContainer extends StatelessWidget {
     final controller = widget.controller;
     final bool isDisabledByTimer = controller?.isDisabledByTimer ?? false;
     final bool isEffectivelyEnabled =
-        widget.buttonType == ButtonType.ENABLED && !isDisabledByTimer;
+        widget.buttonType == ButtonType.enabled && !isDisabledByTimer;
 
     Color getButtonColor() {
       if (widget.buttonColor != null) {

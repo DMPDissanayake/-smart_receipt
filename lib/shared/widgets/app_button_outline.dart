@@ -19,7 +19,7 @@ class AppButtonOutline extends StatefulWidget {
   final bool? hasBorder;
   final AppButtonController? controller; // ✅ New controller
 
-  AppButtonOutline({
+  const AppButtonOutline({
     super.key,
     required this.buttonText,
     required this.onTapButton,
@@ -32,7 +32,7 @@ class AppButtonOutline extends StatefulWidget {
     this.textColor,
     this.hasBorder = false,
     this.controller,
-    this.buttonType = ButtonType.ENABLED,
+    this.buttonType = ButtonType.enabled,
   });
 
   @override
@@ -64,7 +64,7 @@ class _AppButtonOutlineState extends State<AppButtonOutline> {
       highlightColor: Colors.transparent,
       splashColor: Colors.transparent,
       onTap: () {
-        if (widget.buttonType == ButtonType.ENABLED && !isLoading) {
+        if (widget.buttonType == ButtonType.enabled && !isLoading) {
           widget.onTapButton();
         }
       },

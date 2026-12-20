@@ -64,7 +64,7 @@ class ConfirmationDialog extends StatelessWidget {
             style: TextStyle(
               fontSize: AppDimensions.kFontSize12,
               fontWeight: FontWeight.w400,
-              color: colors.blackTextColor.withOpacity(0.7),
+              color: colors.blackTextColor.withValues(alpha: 0.7),
             ),
             textAlign: TextAlign.left,
           ),

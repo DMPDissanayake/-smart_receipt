@@ -33,11 +33,11 @@ class ResepItemCard extends StatelessWidget {
           color: AppColors.initColors().nonChangeWhite,
           border: Border.all(
             width: 1,
-            color: AppColors.initColors().nonChangeBlack.withOpacity(0.2),
+            color: AppColors.initColors().nonChangeBlack.withValues(alpha: 0.2),
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.initColors().nonChangeBlack.withOpacity(0.12),
+              color: AppColors.initColors().nonChangeBlack.withValues(alpha: 0.12),
               offset: const Offset(4, 0),
               blurRadius: 24,
               spreadRadius: 0,
@@ -54,7 +54,7 @@ class ResepItemCard extends StatelessWidget {
                 height: 50.w,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.r),
-                  color: resepItem.category.color.withOpacity(0.3),
+                  color: resepItem.category.color.withValues(alpha: 0.3),
                 ),
                 child: Center(
                   child: Icon(
@@ -85,7 +85,7 @@ class ResepItemCard extends StatelessWidget {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          color: resepItem.category.color.withOpacity(0.3),
+                          color: resepItem.category.color.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Padding(
@@ -117,7 +117,7 @@ class ResepItemCard extends StatelessWidget {
                           height: AppDimensions.kLineHeight22(12),
                           letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
                           color: AppColors.initColors().blackTextColor
-                              .withOpacity(0.4),
+                              .withValues(alpha: 0.4),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),

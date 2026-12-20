@@ -72,7 +72,7 @@ class ExpenseSummaryCard extends StatelessWidget {
                   ),
                   Container(
                     decoration: BoxDecoration(
-                      color: AppColors.initColors().nonChangeWhite.withOpacity(
+                      color: AppColors.initColors().nonChangeWhite.withValues(alpha: 
                         0.1,
                       ),
                       borderRadius: BorderRadius.circular(12.r),
@@ -86,7 +86,7 @@ class ExpenseSummaryCard extends StatelessWidget {
                         children: [
                           SvgPicture.asset(
                             AppImages.svgRating,
-                            color: AppColors.initColors().greenColor,
+                            colorFilter: ColorFilter.mode(AppColors.initColors().greenColor, BlendMode.srcIn),
                             height: 20.h,
                           ),
                           SizedBox(width: 4.w),
@@ -119,7 +119,7 @@ class ExpenseSummaryCard extends StatelessWidget {
                       fontSize: AppDimensions.kFontSize13,
                       height: AppDimensions.kLineHeight22(18),
                       letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-                      color: AppColors.initColors().nonChangeWhite.withOpacity(
+                      color: AppColors.initColors().nonChangeWhite.withValues(alpha: 
                         0.8,
                       ),
                     ),
@@ -131,7 +131,7 @@ class ExpenseSummaryCard extends StatelessWidget {
                       fontSize: AppDimensions.kFontSize13,
                       height: AppDimensions.kLineHeight22(18),
                       letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-                      color: AppColors.initColors().nonChangeWhite.withOpacity(
+                      color: AppColors.initColors().nonChangeWhite.withValues(alpha: 
                         0.5,
                       ),
                     ),
@@ -144,7 +144,7 @@ class ExpenseSummaryCard extends StatelessWidget {
                 minHeight: 10.h,
                 borderRadius: BorderRadius.circular(12.r),
                 backgroundColor: AppColors.initColors().nonChangeWhite
-                    .withOpacity(0.2),
+                    .withValues(alpha: 0.2),
                 valueColor: AlwaysStoppedAnimation<Color>(
                   AppColors.initColors().greenColor,
                 ),
@@ -153,7 +153,7 @@ class ExpenseSummaryCard extends StatelessWidget {
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: AppColors.initColors().nonChangeWhite.withOpacity(
+                  color: AppColors.initColors().nonChangeWhite.withValues(alpha: 
                     0.07,
                   ),
                   borderRadius: BorderRadius.circular(12.r),
@@ -179,7 +179,7 @@ class ExpenseSummaryCard extends StatelessWidget {
                                 -2.5,
                               ),
                               color: AppColors.initColors().nonChangeWhite
-                                  .withOpacity(0.5),
+                                  .withValues(alpha: 0.5),
                             ),
                           ),
                           SizedBox(height: 12.h),
@@ -210,7 +210,7 @@ class ExpenseSummaryCard extends StatelessWidget {
                                 -2.5,
                               ),
                               color: AppColors.initColors().nonChangeWhite
-                                  .withOpacity(0.5),
+                                  .withValues(alpha: 0.5),
                             ),
                           ),
                           SizedBox(height: 12.h),

@@ -91,7 +91,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
                 },
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.initColors().errorColor.withOpacity(0.3),
+                    color: AppColors.initColors().errorColor.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(4.r),
                   ),
                   child: Padding(
@@ -129,7 +129,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
                     vertical: 4.h,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.initColors().greenColor.withOpacity(0.4),
+                    color: AppColors.initColors().greenColor.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Row(
@@ -325,7 +325,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: AppColors.initColors().greyColor01.withOpacity(0.5),
+        color: AppColors.initColors().greyColor01.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Row(
@@ -335,7 +335,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
             size: 20.h,
             color:
                 iconColor ??
-                AppColors.initColors().nonChangeBlack.withOpacity(0.4),
+                AppColors.initColors().nonChangeBlack.withValues(alpha: 0.4),
           ),
           SizedBox(width: 12.w),
           Text(
@@ -345,7 +345,7 @@ class _ReceiptResultBottomSheetState extends State<ReceiptResultBottomSheet> {
               fontSize: AppDimensions.kFontSize12,
               height: AppDimensions.kLineHeight22(12),
               letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-              color: AppColors.initColors().nonChangeBlack.withOpacity(0.4),
+              color: AppColors.initColors().nonChangeBlack.withValues(alpha: 0.4),
             ),
           ),
           const Spacer(),
