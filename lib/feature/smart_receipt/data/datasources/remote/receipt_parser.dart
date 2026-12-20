@@ -1,16 +1,8 @@
 import 'dart:convert';
 
-import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
+import 'package:smart_receipt/core/error/exceptions.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
-
-/// Thrown when the AI response can't be turned into a receipt.
-class ReceiptParseException implements Exception {
-  final String message;
-  const ReceiptParseException(this.message);
-
-  @override
-  String toString() => message;
-}
+import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
 
 /// Parses the JSON the receipt AI returns into a [ResepItem].
 ///
@@ -19,21 +11,24 @@ class ReceiptParseException implements Exception {
 ///
 /// Missing or invalid fields fall back to safe defaults: "Unknown Merchant",
 /// 0.0, [now] (today), and the "Other Expense" category.
+///
+/// Pure function: throws [ParseException] for empty, invalid or non-object
+/// JSON and has no other side effects.
 ResepItem parseReceiptJson(String? responseText, {DateTime? now}) {
   final today = now ?? DateTime.now();
 
   if (responseText == null || responseText.trim().isEmpty) {
-    throw const ReceiptParseException('AI received an empty response.');
+    throw const ParseException('AI returned an empty response');
   }
 
   final Object? decoded;
   try {
     decoded = jsonDecode(responseText);
-  } on FormatException {
-    throw const ReceiptParseException('AI returned data that is not valid JSON.');
+  } on FormatException catch (error) {
+    throw ParseException('AI returned invalid JSON', cause: error);
   }
   if (decoded is! Map<String, dynamic>) {
-    throw const ReceiptParseException('AI returned data in an unexpected format.');
+    throw const ParseException('AI returned JSON that is not an object');
   }
 
   final merchant = decoded['merchant_name']?.toString().trim() ?? '';

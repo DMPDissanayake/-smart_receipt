@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_receipt/core/error/exceptions.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_parser.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 
@@ -39,11 +40,11 @@ void main() {
     expect(item.dateTime, now);
   });
 
-  test('throws ReceiptParseException for empty or invalid responses', () {
+  test('throws ParseException for empty or invalid responses', () {
     for (final input in [null, '', '   ', 'not json', '[1, 2]']) {
       expect(
         () => parseReceiptJson(input, now: now),
-        throwsA(isA<ReceiptParseException>()),
+        throwsA(isA<ParseException>()),
         reason: 'input: $input',
       );
     }

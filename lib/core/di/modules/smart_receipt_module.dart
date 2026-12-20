@@ -1,9 +1,17 @@
 import 'package:get_it/get_it.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/isar_service.dart';
+import 'package:smart_receipt/core/config/env_config.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_image_picker_data_source.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/receipt_local_data_source.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/local/settings_local_data_source.dart';
-import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_scanner_service.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/ai_client.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/gemini_ai_client.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_remote_data_source.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/repositories/receipt_ai_repository_impl.dart';
+import 'package:smart_receipt/feature/smart_receipt/data/repositories/receipt_image_repository_impl.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/repositories/receipt_repository_impl.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/repositories/settings_repository_impl.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_ai_repository.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_image_repository.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_repository.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/settings_repository.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/add_receipt.dart';
@@ -12,31 +20,53 @@ import 'package:smart_receipt/feature/smart_receipt/domain/usecases/get_all_rece
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/get_monthly_summary.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/get_receipt_by_id.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/get_user_settings.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/usecases/parse_voice_expense.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/usecases/pick_receipt_image.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/usecases/scan_receipt_image.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/usecases/update_receipt.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_capture_bloc.dart';
 
 /// Registers everything the smart receipt feature needs.
 void registerSmartReceiptModule(GetIt sl) {
+  registerSmartReceiptData(sl);
+  registerSmartReceiptPresentation(sl);
+}
+
+/// Data sources and repository implementations.
+void registerSmartReceiptData(GetIt sl) {
   // Data sources
-  sl.registerSingleton<IsarService>(IsarService());
+  sl.registerLazySingleton<ReceiptLocalDataSource>(
+    IsarReceiptLocalDataSource.new,
+  );
   sl.registerLazySingleton<SettingsLocalDataSource>(
     DefaultSettingsLocalDataSource.new,
   );
-  sl.registerLazySingleton<ReceiptScannerService>(ReceiptScannerService.new);
+  sl.registerLazySingleton<ReceiptImagePickerDataSource>(
+    ImagePickerDataSource.new,
+  );
+  sl.registerLazySingleton<AiClient>(() => GeminiAiClient(sl<EnvConfig>()));
+  sl.registerLazySingleton<ReceiptRemoteDataSource>(
+    () => ReceiptRemoteDataSourceImpl(sl()),
+  );
 
   // Repositories
   sl.registerLazySingleton<ReceiptRepository>(
-    () => ReceiptRepositoryImpl(sl<IsarService>()),
+    () => ReceiptRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<ReceiptAiRepository>(
+    () => ReceiptAiRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton<ReceiptImageRepository>(
+    () => ReceiptImageRepositoryImpl(sl()),
   );
   sl.registerLazySingleton<SettingsRepository>(
     () => SettingsRepositoryImpl(sl()),
   );
-
-  registerSmartReceiptPresentation(sl);
 }
 
-/// Use cases and blocs. Split out so tests can register fake repositories
-/// and reuse the real wiring above the data layer.
+/// Use cases and blocs. Needs only the domain repositories, so tests can
+/// register fakes and reuse this wiring.
 void registerSmartReceiptPresentation(GetIt sl) {
   sl.registerLazySingleton(() => GetAllReceipts(sl()));
   sl.registerLazySingleton(() => AddReceipt(sl()));
@@ -45,6 +75,9 @@ void registerSmartReceiptPresentation(GetIt sl) {
   sl.registerLazySingleton(() => GetReceiptById(sl()));
   sl.registerLazySingleton(() => GetMonthlySummary(sl(), sl()));
   sl.registerLazySingleton(() => GetUserSettings(sl()));
+  sl.registerLazySingleton(() => PickReceiptImage(sl()));
+  sl.registerLazySingleton(() => ScanReceiptImage(sl()));
+  sl.registerLazySingleton(() => ParseVoiceExpense(sl()));
 
   sl.registerFactory<ReceiptBloc>(
     () => ReceiptBloc(
@@ -56,5 +89,9 @@ void registerSmartReceiptPresentation(GetIt sl) {
       getMonthlySummary: sl(),
       getUserSettings: sl(),
     ),
+  );
+  sl.registerFactory<ReceiptCaptureBloc>(
+    () =>
+        ReceiptCaptureBloc(pickImage: sl(), scanImage: sl(), parseVoice: sl()),
   );
 }
