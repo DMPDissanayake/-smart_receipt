@@ -5,9 +5,9 @@ import 'package:lottie/lottie.dart';
 import 'package:smart_receipt/core/di/injection_container.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_scanner_service.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_state.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/shared/widgets/receipt_app_bar.dart';
 import 'package:smart_receipt/utils/app_animations.dart';
@@ -141,7 +141,7 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
             } else if (state is ReceiptError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(state.failure.userMessage),
                   backgroundColor: AppColors.initColors().errorColor,
                 ),
               );
@@ -212,8 +212,9 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
                       child: Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: AppColors.initColors().primaryColor
-                              .withValues(alpha: 0.2),
+                          color: AppColors.initColors().primaryColor.withValues(
+                            alpha: 0.2,
+                          ),
                           borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(
                             width: 1,
@@ -249,7 +250,10 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
                 children: [
                   SvgPicture.asset(
                     AppImages.svgVoice,
-                    colorFilter: ColorFilter.mode(AppColors.initColors().primaryColor, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(
+                      AppColors.initColors().primaryColor,
+                      BlendMode.srcIn,
+                    ),
                     width: 120.w,
                     height: 120.h,
                   ),
@@ -260,8 +264,8 @@ class _VoiceNoteViewState extends State<VoiceNoteView> {
                     style: TextStyle(
                       fontWeight: FontWeight.w400,
                       fontSize: AppDimensions.kFontSize14,
-                      color: AppColors.initColors().blackTextColor.withValues(alpha: 
-                        0.4,
+                      color: AppColors.initColors().blackTextColor.withValues(
+                        alpha: 0.4,
                       ),
                     ),
                   ),

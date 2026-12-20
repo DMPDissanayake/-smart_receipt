@@ -5,9 +5,9 @@ import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/categor
 import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_state.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/shared/widgets/confirmation_dialog.dart';
 import 'package:smart_receipt/utils/app_dimensions.dart';
@@ -72,13 +72,13 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
       listener: (context, state) {
         if (state is ReceiptOperationState && state.isSuccess) {
           if (context.mounted) {
-            _bloc.add(LoadHomeSummaryEvent());
+            _bloc.add(const LoadHomeSummaryEvent());
             Navigator.of(context).pop();
           }
         } else if (state is ReceiptError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.message),
+              content: Text(state.failure.userMessage),
               backgroundColor: AppColors.initColors().errorColor,
             ),
           );
@@ -135,8 +135,9 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
                         width: 40.w,
                         height: 40.h,
                         decoration: BoxDecoration(
-                          color: AppColors.initColors().primaryColor
-                              .withValues(alpha: 0.3),
+                          color: AppColors.initColors().primaryColor.withValues(
+                            alpha: 0.3,
+                          ),
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Center(
@@ -157,8 +158,8 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
                         width: 40.w,
                         height: 40.h,
                         decoration: BoxDecoration(
-                          color: AppColors.initColors().errorColor.withValues(alpha: 
-                            0.3,
+                          color: AppColors.initColors().errorColor.withValues(
+                            alpha: 0.3,
                           ),
                           borderRadius: BorderRadius.circular(8.r),
                         ),
@@ -259,7 +260,9 @@ class _ReceiptDetailsBottomSheetState extends State<ReceiptDetailsBottomSheet> {
               fontSize: AppDimensions.kFontSize12,
               height: AppDimensions.kLineHeight22(12),
               letterSpacing: AppDimensions.kLetterSpacing14(-2.5),
-              color: AppColors.initColors().nonChangeBlack.withValues(alpha: 0.4),
+              color: AppColors.initColors().nonChangeBlack.withValues(
+                alpha: 0.4,
+              ),
             ),
           ),
         ],

@@ -5,9 +5,9 @@ import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/expense_summary.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_state.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_details_bottom_sheet.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/expense_summary_card.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
@@ -30,6 +30,7 @@ class _HomeViewState extends State<HomeView> {
 
   List<ResepItem>? resepItems = [];
   ExpenseSummary? expenseSummary;
+  String userName = '';
 
   bool isLoading = true;
 
@@ -37,8 +38,8 @@ class _HomeViewState extends State<HomeView> {
   void initState() {
     super.initState();
     _bloc = BlocProvider.of<ReceiptBloc>(context);
-    _bloc.add(LoadReceiptsEvent());
-    _bloc.add(LoadHomeSummaryEvent());
+    _bloc.add(const LoadReceiptsEvent());
+    _bloc.add(const LoadHomeSummaryEvent());
   }
 
   void _showDetailsBottomSheet(ResepItem item) {
@@ -89,14 +90,15 @@ class _HomeViewState extends State<HomeView> {
                 resepItems = state.receipts;
                 isLoading = false;
               });
-              _bloc.add(LoadHomeSummaryEvent());
+              _bloc.add(const LoadHomeSummaryEvent());
             } else if (state is HomeSummaryLoaded) {
               setState(() {
                 expenseSummary = state.summary;
+                userName = state.userName;
                 isLoading = false;
               });
             } else if (state is ReceiptOperationState && state.isSuccess) {
-              _bloc.add(LoadReceiptsEvent());
+              _bloc.add(const LoadReceiptsEvent());
             }
           },
           child: SingleChildScrollView(
@@ -105,7 +107,7 @@ class _HomeViewState extends State<HomeView> {
                 SizedBox(height: 16.h),
                 HomeAppBar(
                   profileurl: null,
-                  username: 'DMP Dissnayake',
+                  username: userName,
                   onTapNotification: () {},
                 ),
                 SizedBox(height: 16.h),

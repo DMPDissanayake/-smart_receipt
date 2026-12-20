@@ -3,36 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_receipt/app/smart_resept.dart';
 import 'package:smart_receipt/core/di/injection_container.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
+import 'package:smart_receipt/core/di/modules/smart_receipt_module.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/repositories/receipt_repository.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/domain/repositories/settings_repository.dart';
+
+import 'helpers/fakes.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/app_categories.dart';
-
-/// In-memory repository so the app can run without Isar or the network.
-class FakeReceiptRepository implements ReceiptRepository {
-  final List<ResepItem> items;
-  FakeReceiptRepository(this.items);
-
-  @override
-  Future<List<ResepItem>> getAllReceipts() async => List.of(items);
-
-  @override
-  Future<void> addReceipt(ResepItem receipt) async => items.add(receipt);
-
-  @override
-  Future<ResepItem?> getReceiptById(int id) async {
-    for (final item in items) {
-      if (item.id == id) return item;
-    }
-    return null;
-  }
-
-  @override
-  Future<void> updateReceipt(ResepItem receipt) async {}
-
-  @override
-  Future<void> deleteReceipt(int id) async =>
-      items.removeWhere((item) => item.id == id);
-}
 
 /// Loads the app's real Poppins font so text is measured as on a device
 /// (the test default font draws every glyph as a full square).
@@ -59,7 +35,8 @@ void main() {
       ),
     ]);
     sl.registerSingleton<ReceiptRepository>(repository);
-    sl.registerFactory<ReceiptBloc>(() => ReceiptBloc(sl<ReceiptRepository>()));
+    sl.registerSingleton<SettingsRepository>(FakeSettingsRepository());
+    registerSmartReceiptPresentation(sl);
   });
 
   tearDown(() => sl.reset());
@@ -80,5 +57,6 @@ void main() {
     expect(find.text('Voice Note'), findsOneWidget);
     expect(find.text('Recent Transactions (1)'), findsOneWidget);
     expect(find.text('Keells Super'), findsOneWidget);
+    expect(find.text('Hello, DMP Dissnayake'), findsOneWidget);
   });
 }

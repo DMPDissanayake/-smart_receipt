@@ -7,9 +7,9 @@ import 'package:smart_receipt/core/di/injection_container.dart';
 import 'package:smart_receipt/core/theme/app_colors.dart';
 import 'package:smart_receipt/feature/smart_receipt/data/datasources/remote/receipt_scanner_service.dart';
 import 'package:smart_receipt/feature/smart_receipt/domain/entities/resep_item.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_bloc.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_event.dart';
-import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/smart_resept_state.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_bloc.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_event.dart';
+import 'package:smart_receipt/feature/smart_receipt/presentation/bloc/receipt_state.dart';
 import 'package:smart_receipt/feature/smart_receipt/presentation/widgets/receipt_result_bottom_sheet.dart';
 import 'package:smart_receipt/shared/widgets/app_button.dart';
 import 'package:smart_receipt/shared/widgets/app_button_outline.dart';
@@ -105,7 +105,7 @@ class _ScanReceiptViewState extends State<ScanReceiptView> {
           } else if (state is ReceiptError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message),
+                content: Text(state.failure.userMessage),
                 backgroundColor: AppColors.initColors().errorColor,
               ),
             );
@@ -157,7 +157,10 @@ class _ScanReceiptViewState extends State<ScanReceiptView> {
                               AppImages.svgScan,
                               width: 230.w,
                               height: 170.h,
-                              colorFilter: ColorFilter.mode(AppColors.initColors().primaryColor, BlendMode.srcIn),
+                              colorFilter: ColorFilter.mode(
+                                AppColors.initColors().primaryColor,
+                                BlendMode.srcIn,
+                              ),
                             ),
                             SizedBox(height: 24.h),
                             Text(

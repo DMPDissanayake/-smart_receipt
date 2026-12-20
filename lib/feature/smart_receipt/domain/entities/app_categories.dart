@@ -99,8 +99,9 @@ class AppCategories {
   );
 
   /// Names of the expense categories, in display order.
-  static List<String> get expenseCategoryNames =>
-      [for (final category in expenseCategories) category.name];
+  static List<String> get expenseCategoryNames => [
+    for (final category in expenseCategories) category.name,
+  ];
 
   /// Name the "add manually" sheet saved before "Other Expense" existed.
   static const String legacyOtherName = 'Other';

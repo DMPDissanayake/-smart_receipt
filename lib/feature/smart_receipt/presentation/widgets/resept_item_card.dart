@@ -38,7 +38,9 @@ class ResepItemCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.initColors().nonChangeBlack.withValues(alpha: 0.12),
+              color: AppColors.initColors().nonChangeBlack.withValues(
+                alpha: 0.12,
+              ),
               offset: const Offset(4, 0),
               blurRadius: 24,
               spreadRadius: 0,
@@ -86,7 +88,9 @@ class ResepItemCard extends StatelessWidget {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          color: resepItem.category.color.withValues(alpha: 0.3),
+                          color: resepItem.category.color.withValues(
+                            alpha: 0.3,
+                          ),
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Padding(
